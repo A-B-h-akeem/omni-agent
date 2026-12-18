@@ -43,20 +43,20 @@
   // ---------------------------------------------------------------- layout
   app.innerHTML = `
     <div class="toolbar">
-      <select id="provider" title="Model"></select>
-      <select id="mode" title="Task"></select>
+      <select id="provider" title="Model" aria-label="Model"></select>
+      <select id="mode" title="Task" aria-label="Task mode"></select>
     </div>
     <div class="subbar">
       <span id="badge" class="badge"></span>
-      <span id="mcp" class="mcp" title="MCP servers"></span>
+      <span id="mcp" class="mcp" title="MCP servers" role="button" tabindex="0" aria-label="MCP servers (activate to reload)"></span>
       <span class="spacer"></span>
       <button class="link" id="test" title="Test the selected model">Test model</button>
     </div>
-    <div id="messages" class="messages"></div>
+    <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
     <div class="composer">
-      <textarea id="input" rows="3" placeholder="Ask, or describe a coding task…  (Enter to send, Shift+Enter for a new line)"></textarea>
+      <textarea id="input" rows="3" aria-label="Message to the agent" placeholder="Ask, or describe a coding task…  (Enter to send, Shift+Enter for a new line)"></textarea>
       <div class="composer-actions">
-        <span class="hint" id="hint"></span>
+        <span class="hint" id="hint" role="status"></span>
         <button id="send" class="primary">Send</button>
       </div>
     </div>`;
@@ -85,6 +85,13 @@
   modeSel.addEventListener('change', () => vscode.postMessage({ type: 'selectMode', mode: modeSel.value }));
   $('test').addEventListener('click', () => vscode.postMessage({ type: 'command', command: 'omniAgent.testProvider' }));
   $('mcp').addEventListener('click', () => vscode.postMessage({ type: 'command', command: 'omniAgent.reloadMcp' }));
+  $('mcp').addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vscode.postMessage({ type: 'command', command: 'omniAgent.reloadMcp' }); }
+  });
+  // Escape stops a running reply from anywhere in the panel.
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.busy) vscode.postMessage({ type: 'stop' });
+  });
 
   sendBtn.addEventListener('click', () => (state.busy ? vscode.postMessage({ type: 'stop' }) : send()));
   input.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
@@ -143,6 +150,7 @@
       'No MCP servers configured (setting omniAgent.mcpServers). Click to reload.';
 
     sendBtn.textContent = state.busy ? 'Stop' : 'Send';
+    sendBtn.setAttribute('aria-label', state.busy ? 'Stop the agent (Escape)' : 'Send message (Enter)');
     sendBtn.className = state.busy ? 'danger' : 'primary';
     $('hint').textContent = !state.hasWorkspace ? 'Open a folder so the agent can work on files.' : state.trusted === false ? 'Restricted Mode: read-only until you trust this folder.' : '';
 
@@ -293,6 +301,8 @@
     const tr = ensureTurn();
     const card = document.createElement('div');
     card.className = 'approval';
+    card.setAttribute('role', 'alertdialog');
+    card.setAttribute('aria-label', `Approval needed: ${title}`);
     card.dataset.id = id;
     const what = kind === 'write' ? 'Review the diff that opened in the editor.' : kind === 'command' ? 'Command to run:' : kind === 'media' ? 'Media generation:' : 'Tool call:';
     card.innerHTML = `<div class="ap-title">⚠ <span></span></div><div class="ap-what"></div><pre></pre><div class="ap-actions"><button class="primary">Approve</button><button class="secondary">Reject</button></div>`;
@@ -420,9 +430,21 @@
   }
 
   // ------------------------------------------------------------- messages
-  window.addEventListener('message', (event) => {
-    const m = event.data;
+  window.addEventListener('message', (event) => handle(event.data));
+
+  function handle(m) {
     switch (m.type) {
+      case 'user':
+        addUser(m.text);
+        break;
+      case 'restore':
+        // Replay the saved transcript after a reload.
+        messages.innerHTML = '';
+        toolCards.clear();
+        turn = null;
+        for (const e of m.events) if (e.type !== 'state' && e.type !== 'restore') handle(e);
+        if (!messages.children.length) renderEmpty();
+        break;
       case 'state':
         state = m;
         renderState();
@@ -466,7 +488,7 @@
         finishTurn(m.stats);
         break;
     }
-  });
+  }
 
   renderEmpty();
   vscode.postMessage({ type: 'ready' });

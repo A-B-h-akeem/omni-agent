@@ -91,3 +91,6 @@ select:focus, textarea:focus { outline: 1px solid var(--vscode-focusBorder); out
 .composer textarea { width: 100%; resize: vertical; padding: 6px; min-height: 52px; }
 .composer-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 .hint { flex: 1; font-size: 11px; color: var(--vscode-editorWarning-foreground); }
+
+/* Keyboard focus is always visible */
+button:focus-visible, select:focus-visible, textarea:focus-visible, [role=button]:focus-visible, summary:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }

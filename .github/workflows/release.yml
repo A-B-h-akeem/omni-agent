@@ -1,0 +1,44 @@
+name: Release
+
+# Push a tag like v0.5.0 to publish. Requires repository secrets:
+#   VSCE_PAT  – Azure DevOps token with Marketplace (Manage) scope for your publisher
+#   OVSX_PAT  – Open VSX token (optional; for VSCodium / Cursor / other editors)
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      # Job-level so the `if:` conditions below can see whether each token is configured.
+      VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: Check tag matches package.json version
+        run: |
+          v=$(node -p "require('./package.json').version")
+          test "v$v" = "${GITHUB_REF_NAME}" || (echo "Tag ${GITHUB_REF_NAME} does not match version v$v" && exit 1)
+      - run: npm run package
+      - name: GitHub release with the VSIX
+        uses: softprops/action-gh-release@v2
+        with:
+          files: '*.vsix'
+          generate_release_notes: true
+      - name: Publish to the VS Code Marketplace
+        if: env.VSCE_PAT != ''
+        run: npx vsce publish --packagePath *.vsix
+      - name: Publish to Open VSX
+        if: env.OVSX_PAT != ''
+        run: npx --yes ovsx publish *.vsix -p "$OVSX_PAT"

@@ -208,6 +208,7 @@ export function activate(ctx: vscode.ExtensionContext) {
   // Test-only hook, registered only inside the integration-test harness.
   if (process.env.OMNI_AGENT_TEST === '1') {
     ctx.subscriptions.push(vscode.commands.registerCommand('omniAgent._testChatTurn', (text: string, mode: AgentMode) => chat.runTurnForTest(text, mode)));
+    ctx.subscriptions.push(vscode.commands.registerCommand('omniAgent._testSavedChat', () => ctx.workspaceState.get('omniAgent.chat.v1')));
   }
 
   reloadMcp().catch((err) => log.error(`MCP startup: ${err}`));

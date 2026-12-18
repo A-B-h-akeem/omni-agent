@@ -6,17 +6,19 @@ Asked about the project's past? If the answer isn't below or in a topic file, se
 VS Code extension (Cline-like): user configures any local model (Ollama/LM Studio/OpenAI-compatible) or remote API, for coding, data analysis, charts, voice cloning, 2D-to-3D, ad content (text/image/carousel/video), MCP servers. Code: `src/` (TS, esbuild), UI `media/`, tests `test/`.
 
 ## Current work
-- Goal: Omni Agent — all 4 planned phases done (v0.4.0)
-- Plan: `PLAN.md` complete (4/4)
-- Done: P1 any-model coding agent + MCP; P2 data/viz; P3 voice/3D/ads + media engines; P4 scorecard (17 graded tasks, repeats, recommendations) + self-test
+- Goal: take Omni Agent to a production-grade, publishable extension (v0.5.0 preview)
+- Plan: `PLAN.md` phases 1–4 done; now release hardening
+- Done: security (workspace trust, symlink-safe paths, user-only risky settings), retries/backoff + stall timeout, chat persistence, a11y, lint, fuzz/perf tests, real MCP+model test, full-chat + Restricted-Mode VS Code tests, CI/release workflows, marketplace README/CHANGELOG/SECURITY/icon, lazy activation; git repo with commits
 - In progress: nothing
-- Next: 1. Ask the user what's next (real engine installs: XTTS-v2 ~2 GB, an image engine, API keys; or git init / publishing). 2. Possible extras: engine scorecard per engine, more languages in coding tasks (Java/C#/Go need toolchains).
-- Blockers / open questions: no image/3D/clone engines installed locally; only eSpeak is real.
+- Next: 1. User must provide: GitHub repo URL (for package.json repository + pushing so CI runs), Marketplace publisher id + VSCE_PAT, optional OVSX_PAT. 2. Then set publisher in package.json, push, tag v0.5.0 → release workflow publishes.
+- Blockers / open questions: publishing is outward-facing — needs the user's accounts and explicit go-ahead.
 - Updated: 2026-12-18, Claude
 
 ## Rules & gotchas
-- Don't start a new phase until the user explicitly asks.
+- Don't start a new phase until the user explicitly asks. Never publish/push without explicit go-ahead.
+- Files must stay LF (.gitattributes); Edit tool on Windows may write CRLF — check with node, not grep.
 - Scorecard from CLI: see `src/core/eval/scorecard.ts` `runScorecard`; in VS Code: "Omni Agent: Run Model Scorecard" / "Run Self-Test".
+- Quality gates: `npm run lint`, `npm run typecheck`, `npm test` (96), `npm run test:vscode` (normal + --restricted), `npm run coverage`.
 - Build: `npm run build`; tests: `npm test`; VS Code smoke: `node test/vscode/runSmoke.js`; package: `npm run package`.
 - `src/core/` must not import `vscode`. Run with F5 ("Run Omni Agent").
 - Voice/3D/ad media go to dedicated engines, not the chat LLM.

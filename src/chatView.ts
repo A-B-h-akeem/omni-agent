@@ -8,6 +8,7 @@ import { McpManager } from './core/mcp';
 import { PythonKernel } from './core/python';
 import { systemPrompt } from './core/prompts';
 import { AgentMode, ApprovalKind, ApprovalRequest, createWorkspaceTools } from './core/tools/workspaceTools';
+import { ChatMessage } from './core/types';
 import { ProviderStore } from './providerStore';
 import { EngineStore } from './engineStore';
 import { VizPanel } from './vizPanel';
@@ -57,7 +58,36 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     private proposed: ProposedContentProvider,
     private viz: VizPanel,
     private engines: EngineStore,
-  ) {}
+  ) {
+    this.restore();
+  }
+
+  // ---- chat history: the model's context and the visible transcript survive window reloads
+  private static readonly STORE_KEY = 'omniAgent.chat.v1';
+  private transcript: any[] = [];
+  private turnLog?: any[];
+
+  private restore(): void {
+    const saved = this.ctx.workspaceState.get<{ messages: ChatMessage[]; transcript: any[] }>(ChatViewProvider.STORE_KEY);
+    if (saved?.messages?.length) {
+      this.agent.messages = saved.messages;
+      this.transcript = saved.transcript ?? [];
+    }
+  }
+
+  private persist(): void {
+    // Keep the newest whole turns within a size budget (workspaceState is not meant for huge blobs).
+    const dropOldestTurn = <T>(xs: T[], isStart: (x: T) => boolean) => {
+      const next = xs.findIndex((x, i) => i > 0 && isStart(x));
+      return next > 0 ? xs.slice(next) : [];
+    };
+    let transcript = this.transcript;
+    while (transcript.length && JSON.stringify(transcript).length > 1_500_000) transcript = dropOldestTurn(transcript, (e) => e.type === 'user');
+    let messages = this.agent.messages;
+    while (messages.length && JSON.stringify(messages).length > 2_000_000) messages = dropOldestTurn(messages, (m) => m.role === 'user');
+    this.transcript = transcript;
+    this.ctx.workspaceState.update(ChatViewProvider.STORE_KEY, { messages, transcript }).then(undefined, (e) => this.log.error(`saving chat: ${e}`));
+  }
 
   resolveWebviewView(view: vscode.WebviewView): void {
     this.view = view;
@@ -72,6 +102,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
 
   private post(msg: unknown): void {
     this.testSink?.push(msg);
+    if (this.turnLog && (msg as any)?.type !== 'state') this.turnLog.push(msg);
     this.view?.webview.postMessage(msg);
   }
 
@@ -107,6 +138,8 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     this.agent.reset();
     this.kernel?.dispose(); // fresh Python variables for a fresh chat
     this.kernel = undefined;
+    this.transcript = [];
+    this.ctx.workspaceState.update(ChatViewProvider.STORE_KEY, undefined).then(undefined, () => {});
     this.post({ type: 'clear' });
   }
 
@@ -139,6 +172,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     switch (m.type) {
       case 'ready':
         this.postState();
+        if (this.transcript.length) this.post({ type: 'restore', events: this.transcript });
         break;
       case 'send':
         await this.send(String(m.text ?? ''));
@@ -197,6 +231,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     this.busy = true;
     this.abort = new AbortController();
     this.postState();
+    this.turnLog = [{ type: 'user', text }];
     this.post({ type: 'assistantStart', model: cfg.label ?? cfg.id, local: !!cfg.local });
 
     try {
@@ -267,6 +302,11 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       this.log.error(`Run failed on ${cfg.id}: ${message}`);
       this.post({ type: 'error', message });
     } finally {
+      if (this.turnLog) {
+        this.transcript.push(...this.turnLog);
+        this.turnLog = undefined;
+        this.persist();
+      }
       this.busy = false;
       this.abort = undefined;
       this.stop();

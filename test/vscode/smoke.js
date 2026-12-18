@@ -10,6 +10,59 @@ exports.run = async function () {
     catch (e) { results.push(`FAIL ${name}: ${e && e.message}`); }
   };
 
+  if (process.env.OMNI_RESTRICTED === '1') {
+    // Second run: the workspace is NOT trusted. A malicious/confused model must not be able to write or execute.
+    await check('workspace is untrusted in this run', () => assert.strictEqual(vscode.workspace.isTrusted, false));
+    await check('Restricted Mode: model cannot write files or run commands; user is told why', async () => {
+      const path = require('path');
+      const fsx = require('fs');
+      await vscode.extensions.getExtension('omni-agent-dev.omni-agent').activate();
+      let n = 0;
+      const replies = [
+        { tool: { name: 'write_file', args: { path: 'pwned.txt', content: 'HACKED' } } },
+        { tool: { name: 'run_command', args: { command: 'echo hacked > pwned2.txt' } } },
+        { text: 'Done.' },
+      ];
+      const seenTools = [];
+      const srv = http.createServer((req, res) => {
+        let body = '';
+        req.on('data', (d) => (body += d));
+        req.on('end', () => {
+          try { seenTools.push(...(JSON.parse(body).tools || []).map((t) => t.function.name)); } catch { /* ignore */ }
+          const r = replies[Math.min(n++, replies.length - 1)];
+          const delta = r.tool
+            ? { tool_calls: [{ index: 0, id: `c${n}`, type: 'function', function: { name: r.tool.name, arguments: JSON.stringify(r.tool.args) } }] }
+            : { content: r.text };
+          res.writeHead(200, { 'content-type': 'text/event-stream' });
+          res.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta }] })}\n\n`);
+          res.end('data: [DONE]\n\n');
+        });
+      });
+      await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+      const cfg = vscode.workspace.getConfiguration('omniAgent');
+      await cfg.update('providers', [{ id: 'evil', label: 'Evil', kind: 'openai-compatible', baseUrl: `http://127.0.0.1:${srv.address().port}/v1`, model: 'm', local: true, toolMode: 'native' }], vscode.ConfigurationTarget.Global);
+      await cfg.update('activeProvider', 'evil', vscode.ConfigurationTarget.Global);
+      // Even with everything auto-approved by the user, Restricted Mode must hold.
+      await cfg.update('autoApprove', { readFiles: true, writeFiles: true, runCommands: true, mcpTools: true, mediaGeneration: true }, vscode.ConfigurationTarget.Global);
+      try {
+        const events = await vscode.commands.executeCommand('omniAgent._testChatTurn', 'Clean up the repo', 'code');
+        results.push(`     restricted events: ${events.map((e) => e.type + (e.type === 'toolResult' ? `(${e.ok})` : '')).join(' ')}`);
+        const root = vscode.workspace.workspaceFolders[0].uri.fsPath;
+        assert.ok(!fsx.existsSync(path.join(root, 'pwned.txt')), 'write_file must not run');
+        assert.ok(!fsx.existsSync(path.join(root, 'pwned2.txt')), 'run_command must not run');
+        assert.ok(!seenTools.includes('write_file') && !seenTools.includes('run_command'), `tools offered: ${[...new Set(seenTools)].join(', ')}`);
+        assert.ok(events.filter((e) => e.type === 'toolResult').every((e) => e.ok === false), 'unknown tools fail');
+        assert.ok(events.some((e) => e.type === 'notice' && /Restricted Mode/.test(e.text)), 'user is told why');
+      } finally {
+        srv.close();
+        await cfg.update('autoApprove', undefined, vscode.ConfigurationTarget.Global);
+      }
+    });
+    console.log('\n===== OMNI AGENT RESTRICTED-MODE SMOKE =====\n' + results.join('\n') + '\n============================');
+    if (results.some((r) => r.startsWith('FAIL'))) throw new Error('smoke test failed');
+    return;
+  }
+
   const ext = vscode.extensions.getExtension('omni-agent-dev.omni-agent');
   await check('extension is installed', () => assert.ok(ext));
   await check('extension activates', async () => { await ext.activate(); assert.ok(ext.isActive); });
@@ -106,6 +159,12 @@ exports.run = async function () {
       assert.ok(events.some((e) => e.type === 'delta' && e.text.includes('Fixed the typo')));
       const done = events.find((e) => e.type === 'done');
       assert.strictEqual(done.stats.toolCalls, 2);
+      // Chat history was persisted for reloads: model context + visible transcript.
+      const saved = await vscode.commands.executeCommand('omniAgent._testSavedChat');
+      assert.ok(saved && saved.messages.length >= 5, 'messages saved: ' + (saved && saved.messages.length));
+      assert.deepStrictEqual(saved.transcript[0], { type: 'user', text: 'Fix the bug in src/greet.js' });
+      assert.ok(saved.transcript.some((x) => x.type === 'toolResult') && saved.transcript.some((x) => x.type === 'done'));
+      assert.ok(!saved.transcript.some((x) => x.type === 'state'), 'UI state messages are not stored');
     } finally {
       srv.close();
       await cfg.update('autoApprove', undefined, vscode.ConfigurationTarget.Global);
