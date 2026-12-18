@@ -1,0 +1,93 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; }
+body {
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  color: var(--vscode-foreground);
+  background: var(--vscode-sideBar-background);
+}
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+button {
+  font: inherit; border: none; border-radius: 2px; padding: 4px 10px; cursor: pointer;
+  color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground);
+}
+button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+button.primary { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+button.primary:hover { background: var(--vscode-button-hoverBackground); }
+button.danger { color: var(--vscode-button-foreground); background: var(--vscode-errorForeground); }
+button.link { background: none; color: var(--vscode-textLink-foreground); padding: 0 4px; }
+button.link:hover { text-decoration: underline; background: none; }
+
+select, textarea {
+  font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, transparent); border-radius: 2px;
+}
+select { padding: 3px 4px; min-width: 0; flex: 1; }
+select:focus, textarea:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+
+.toolbar { display: flex; gap: 6px; padding: 8px 8px 4px; }
+.subbar { display: flex; align-items: center; gap: 6px; padding: 0 8px 6px; font-size: 11px; border-bottom: 1px solid var(--vscode-panel-border, transparent); }
+.spacer { flex: 1; }
+.badge { padding: 1px 6px; border-radius: 8px; background: var(--vscode-badge-background); color: var(--vscode-badge-foreground); }
+.badge.local { background: var(--vscode-testing-iconPassed, #388a34); color: #fff; }
+.badge.remote { background: var(--vscode-charts-blue, #1a85ff); color: #fff; }
+.mcp { cursor: pointer; opacity: .85; }
+.mcp.warn { color: var(--vscode-editorWarning-foreground); }
+
+.messages { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 10px; }
+.empty { opacity: .9; padding: 8px 4px; line-height: 1.5; }
+.empty h3 { margin: 4px 0 6px; }
+.empty ul { padding-left: 18px; opacity: .8; }
+
+.msg { line-height: 1.5; word-wrap: break-word; }
+.msg.user {
+  align-self: flex-end; max-width: 92%; white-space: pre-wrap; padding: 6px 10px; border-radius: 6px;
+  background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent);
+}
+.msg.assistant { display: flex; flex-direction: column; gap: 6px; }
+.turn-head { font-size: 11px; opacity: .7; }
+.spinner { font-size: 12px; opacity: .7; animation: pulse 1.2s infinite ease-in-out; }
+@keyframes pulse { 50% { opacity: .3; } }
+
+.md p { margin: 0; }
+.md .gap { height: 6px; }
+.md ul, .md ol { margin: 2px 0; padding-left: 20px; }
+.md h3, .md h4, .md h5, .md h6 { margin: 6px 0 2px; }
+.md code { font-family: var(--vscode-editor-font-family); font-size: .92em; background: var(--vscode-textCodeBlock-background); padding: 0 3px; border-radius: 3px; }
+.md a { color: var(--vscode-textLink-foreground); }
+.code { border: 1px solid var(--vscode-panel-border, #8884); border-radius: 4px; overflow: hidden; margin: 4px 0; }
+.code-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding: 2px 6px; background: var(--vscode-editorGroupHeader-tabsBackground); }
+.code-head button { padding: 1px 6px; margin-left: 4px; font-size: 11px; }
+.code pre { margin: 0; padding: 8px; overflow-x: auto; background: var(--vscode-textCodeBlock-background); }
+.code pre code { background: none; padding: 0; font-family: var(--vscode-editor-font-family); font-size: var(--vscode-editor-font-size); }
+
+.thinking { font-size: 12px; opacity: .75; }
+.think-body { white-space: pre-wrap; padding: 4px 8px; border-left: 2px solid var(--vscode-panel-border, #8886); }
+
+.tool { border: 1px solid var(--vscode-panel-border, #8884); border-radius: 4px; font-size: 12px; }
+.tool summary { padding: 4px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool summary code { opacity: .8; font-family: var(--vscode-editor-font-family); }
+.tool.fail { border-color: var(--vscode-errorForeground); }
+.tool.running .status { animation: pulse 1.2s infinite; }
+.tool-body { padding: 0 8px 8px; }
+.tool-body .label { font-size: 11px; opacity: .7; margin-top: 6px; }
+.tool-body pre { margin: 2px 0 0; padding: 6px; max-height: 220px; overflow: auto; white-space: pre-wrap; background: var(--vscode-textCodeBlock-background); font-family: var(--vscode-editor-font-family); font-size: 11px; }
+
+.approval { border: 1px solid var(--vscode-editorWarning-foreground); border-radius: 4px; padding: 8px; }
+.approval .ap-title { font-weight: 600; }
+.approval .ap-what { font-size: 12px; opacity: .8; margin: 4px 0; }
+.approval pre { margin: 0 0 6px; padding: 6px; white-space: pre-wrap; max-height: 200px; overflow: auto; background: var(--vscode-textCodeBlock-background); font-family: var(--vscode-editor-font-family); font-size: 11px; }
+.approval .ap-actions { display: flex; gap: 6px; }
+.approval.approved { border-color: var(--vscode-testing-iconPassed, #388a34); }
+.approval.rejected { border-color: var(--vscode-errorForeground); opacity: .8; }
+
+.notice { font-size: 12px; padding: 4px 8px; border-radius: 4px; }
+.notice.info { background: var(--vscode-editorInfo-background, #1a85ff22); }
+.notice.error { color: var(--vscode-errorForeground); background: var(--vscode-inputValidation-errorBackground, #f003); white-space: pre-wrap; }
+.stats { font-size: 11px; opacity: .6; }
+
+.composer { padding: 8px; border-top: 1px solid var(--vscode-panel-border, transparent); }
+.composer textarea { width: 100%; resize: vertical; padding: 6px; min-height: 52px; }
+.composer-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.hint { flex: 1; font-size: 11px; color: var(--vscode-editorWarning-foreground); }

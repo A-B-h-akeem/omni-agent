@@ -1,0 +1,370 @@
+{
+  "name": "omni-agent",
+  "displayName": "Omni Agent",
+  "description": "AI agent for VS Code that works with ANY local (offline) or remote (API) model: coding, data analysis, charts, voice cloning, 2D→3D, ad creatives (copy, images, carousels, video) and MCP servers.",
+  "version": "0.4.0",
+  "publisher": "omni-agent-dev",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Programming Languages",
+    "Data Science"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "omniAgent",
+          "title": "Omni Agent",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "omniAgent": [
+        {
+          "type": "webview",
+          "id": "omniAgent.chatView",
+          "name": "Chat"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "omniAgent.newChat",
+        "title": "New Chat",
+        "category": "Omni Agent",
+        "icon": "$(add)"
+      },
+      {
+        "command": "omniAgent.addProvider",
+        "title": "Add Model (local or API)",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.removeProvider",
+        "title": "Remove Model",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.selectProvider",
+        "title": "Select Active Model",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.testProvider",
+        "title": "Test Model Connection & Capabilities",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.setApiKey",
+        "title": "Set / Change API Key",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.reloadMcp",
+        "title": "Reload MCP Servers",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.openSettings",
+        "title": "Open Settings",
+        "category": "Omni Agent",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "omniAgent.showLog",
+        "title": "Show Log",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.showSampleViews",
+        "title": "Show Sample Chart & Diagram",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.addEngine",
+        "title": "Add Media Engine (images, voice, 3D, video)",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.removeEngine",
+        "title": "Remove Media Engine",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.testEngine",
+        "title": "Test Media Engine",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.setEngineKey",
+        "title": "Set Media Engine API Key",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.showSampleMedia",
+        "title": "Show Sample Media (carousel, 3D, video)",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.runScorecard",
+        "title": "Run Model Scorecard (compare models per purpose)",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.showScorecard",
+        "title": "Show Last Scorecard",
+        "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.selfTest",
+        "title": "Run Self-Test (check models, MCP, engines, views)",
+        "category": "Omni Agent"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "omniAgent.newChat",
+          "when": "view == omniAgent.chatView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "omniAgent.openSettings",
+          "when": "view == omniAgent.chatView",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Omni Agent",
+      "properties": {
+        "omniAgent.providers": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "Configured models. Use the **Omni Agent: Add Model** command instead of editing by hand. API keys are kept in VS Code's encrypted Secret Storage, never here.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "baseUrl",
+              "model"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "openai-compatible",
+                  "anthropic",
+                  "ollama"
+                ]
+              },
+              "baseUrl": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "local": {
+                "type": "boolean",
+                "description": "Runs on this machine (offline)."
+              },
+              "requiresKey": {
+                "type": "boolean"
+              },
+              "toolMode": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "native",
+                  "prompt"
+                ],
+                "default": "auto",
+                "description": "How tools are offered: native function calling, a text protocol for models without it, or auto-detect."
+              },
+              "contextWindow": {
+                "type": "number"
+              },
+              "maxTokens": {
+                "type": "number"
+              },
+              "temperature": {
+                "type": "number"
+              },
+              "streamUsage": {
+                "type": "boolean"
+              },
+              "headers": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "pricing": {
+                "type": "object",
+                "description": "USD per 1M tokens for scorecard cost estimates, e.g. {\"inputPerMTok\": 3, \"outputPerMTok\": 15}",
+                "properties": {
+                  "inputPerMTok": {
+                    "type": "number"
+                  },
+                  "outputPerMTok": {
+                    "type": "number"
+                  }
+                }
+              },
+              "timeoutSec": {
+                "type": "number",
+                "description": "Cancel a reply if the model sends nothing for this many seconds (default 300)."
+              },
+              "maxRetries": {
+                "type": "number",
+                "description": "Retries on rate limits / server errors (default 3)."
+              }
+            }
+          },
+          "scope": "application"
+        },
+        "omniAgent.activeProvider": {
+          "type": "string",
+          "default": "",
+          "description": "Id of the model used by the chat."
+        },
+        "omniAgent.taskModels": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Optional model per task mode (`code`, `ask`, `data`, `viz`), e.g. `{ \"code\": \"ollama-qwen\", \"viz\": \"openai-gpt\" }`. Switching mode in the chat switches to that model."
+        },
+        "omniAgent.mcpServers": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "MCP servers, same shape as other MCP clients. Local: `{ \"fs\": { \"command\": \"npx\", \"args\": [\"-y\", \"@modelcontextprotocol/server-filesystem\", \".\"] } }`. Remote: `{ \"docs\": { \"url\": \"https://example.com/mcp\", \"headers\": { \"Authorization\": \"Bearer …\" } } }`.",
+          "scope": "machine-overridable"
+        },
+        "omniAgent.autoApprove": {
+          "type": "object",
+          "default": {
+            "readFiles": true,
+            "writeFiles": false,
+            "runCommands": false,
+            "mcpTools": false,
+            "mediaGeneration": false
+          },
+          "properties": {
+            "readFiles": {
+              "type": "boolean"
+            },
+            "writeFiles": {
+              "type": "boolean"
+            },
+            "runCommands": {
+              "type": "boolean"
+            },
+            "mcpTools": {
+              "type": "boolean"
+            },
+            "mediaGeneration": {
+              "type": "boolean"
+            }
+          },
+          "description": "Actions the agent may take without asking.",
+          "scope": "application"
+        },
+        "omniAgent.maxSteps": {
+          "type": "number",
+          "default": 25,
+          "description": "Max model/tool round-trips per request."
+        },
+        "omniAgent.privacyMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Offline only: block remote models and remote MCP servers.",
+          "scope": "application"
+        },
+        "omniAgent.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "Python used by run_python in Data/Visualisation modes (pandas recommended). Empty = 'python' on Windows, 'python3' elsewhere.",
+          "scope": "application"
+        },
+        "omniAgent.engines": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "Media engines for images, speech, voice cloning, image→3D and video. Use **Omni Agent: Add Media Engine**. `kind`: openai-images, a1111, stability, openai-speech, elevenlabs, xtts, meshy, or the universal `http` (request/response templates) and `command` (any local program) adapters. API keys are kept in Secret Storage.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind"
+            ]
+          },
+          "scope": "application"
+        },
+        "omniAgent.defaultEngines": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Default engine id per capability, e.g. `{ \"image\": \"a1111\", \"tts\": \"kokoro\", \"voice-clone\": \"xtts\", \"image-to-3d\": \"meshy\" }`."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test \"out-test/test/*.test.js\"",
+    "package": "npm run build -- --production && vsce package --no-dependencies --allow-missing-repository",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@google/model-viewer": "4.4.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "cross-spawn": "7.1.2",
+    "mediabunny": "1.66.4",
+    "mermaid": "12.4.1",
+    "vega": "6.4.0",
+    "vega-embed": "7.4.0",
+    "vega-lite": "6.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "^1.90.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode the agent can only read and answer questions: file edits, commands, Python and workspace-defined MCP servers are disabled, and workspace settings for MCP servers and task models are ignored.",
+      "restrictedConfigurations": [
+        "omniAgent.mcpServers",
+        "omniAgent.taskModels",
+        "omniAgent.defaultEngines",
+        "omniAgent.maxSteps"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "The agent works with files on disk."
+    }
+  }
+}

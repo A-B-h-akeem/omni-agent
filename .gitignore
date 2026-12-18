@@ -1,0 +1,10 @@
+node_modules/
+dist/
+out/
+out-test/
+*.vsix
+media/vendor/
+.vscode-test/
+coverage/
+*.log
+.omni/
