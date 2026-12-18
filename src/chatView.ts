@@ -67,8 +67,24 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     view.webview.onDidReceiveMessage((m) => this.onMessage(m).catch((e) => this.log.error(String(e))));
   }
 
+  /** Messages posted to the webview are also recorded here while an integration test runs. */
+  private testSink?: any[];
+
   private post(msg: unknown): void {
+    this.testSink?.push(msg);
     this.view?.webview.postMessage(msg);
+  }
+
+  /** Integration-test entry point: runs one chat turn exactly like the UI does and returns what the UI would receive. */
+  async runTurnForTest(text: string, mode: AgentMode): Promise<any[]> {
+    this.mode = mode;
+    this.testSink = [];
+    try {
+      await this.send(text);
+      return this.testSink;
+    } finally {
+      this.testSink = undefined;
+    }
   }
 
   postState(): void {

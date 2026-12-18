@@ -45,7 +45,7 @@ exports.run = async function () {
 
   await check('MCP settings change reloads servers without errors', async () => {
     const path = require('path');
-    const echo = path.resolve(__dirname, '..', '..', 'out-test', 'test', 'fixtures', 'echoServer.js');
+    const echo = path.join(process.env.OMNI_AGENT_REPO || path.resolve(__dirname, '..', '..'), 'out-test', 'test', 'fixtures', 'echoServer.js');
     await vscode.workspace.getConfiguration('omniAgent').update('mcpServers', { echo: { command: process.execPath.includes('Code') ? 'node' : process.execPath, args: [echo] } }, vscode.ConfigurationTarget.Global);
     await new Promise((r) => setTimeout(r, 4000));
     await vscode.commands.executeCommand('omniAgent.showLog');
@@ -67,6 +67,49 @@ exports.run = async function () {
     assert.ok(r.model.ok, 'model: ' + r.model.error);
     assert.ok(r.video.ok, 'video: ' + r.video.error);
     assert.ok(r.audio.ok, 'audio: ' + r.audio.error);
+  });
+
+  await check('Full chat turn through the real chat panel code: model → read_file → edit_file (auto-approved) → answer', async () => {
+    const path = require('path');
+    const fsx = require('fs');
+    let n = 0;
+    const replies = [
+      { tool: { name: 'read_file', args: { path: 'src/greet.js' } } },
+      { tool: { name: 'edit_file', args: { path: 'src/greet.js', old_string: '"Hello " + nme', new_string: '"Hello " + name' } } },
+      { text: 'Fixed the typo in greet.js.' },
+    ];
+    const srv = http.createServer((req, res) => {
+      req.on('data', () => {});
+      req.on('end', () => {
+        const r = replies[Math.min(n++, replies.length - 1)];
+        const delta = r.tool
+          ? { tool_calls: [{ index: 0, id: `c${n}`, type: 'function', function: { name: r.tool.name, arguments: JSON.stringify(r.tool.args) } }] }
+          : { content: r.text };
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        res.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta }] })}\n\n`);
+        res.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: r.tool ? 'tool_calls' : 'stop' }] })}\n\n`);
+        res.end('data: [DONE]\n\n');
+      });
+    });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const cfg = vscode.workspace.getConfiguration('omniAgent');
+    await cfg.update('providers', [{ id: 'mock-e2e', label: 'Mock', kind: 'openai-compatible', baseUrl: `http://127.0.0.1:${srv.address().port}/v1`, model: 'mock', local: true, toolMode: 'native' }], vscode.ConfigurationTarget.Global);
+    await cfg.update('activeProvider', 'mock-e2e', vscode.ConfigurationTarget.Global);
+    await cfg.update('autoApprove', { readFiles: true, writeFiles: true, runCommands: false, mcpTools: false, mediaGeneration: false }, vscode.ConfigurationTarget.Global);
+    try {
+      const events = await vscode.commands.executeCommand('omniAgent._testChatTurn', 'Fix the bug in src/greet.js', 'code');
+      results.push(`     chat events: ${events.map((e) => e.type).join(' ')}`);
+      assert.ok(events.some((e) => e.type === 'done'), 'turn finished: ' + JSON.stringify(events.find((e) => e.type === 'error')));
+      assert.deepStrictEqual(events.filter((e) => e.type === 'toolResult').map((e) => e.ok), [true, true]);
+      const file = fsx.readFileSync(path.join(vscode.workspace.workspaceFolders[0].uri.fsPath, 'src', 'greet.js'), 'utf8');
+      assert.ok(file.includes('"Hello " + name'), file);
+      assert.ok(events.some((e) => e.type === 'delta' && e.text.includes('Fixed the typo')));
+      const done = events.find((e) => e.type === 'done');
+      assert.strictEqual(done.stats.toolCalls, 2);
+    } finally {
+      srv.close();
+      await cfg.update('autoApprove', undefined, vscode.ConfigurationTarget.Global);
+    }
   });
 
   console.log('\n===== OMNI AGENT SMOKE =====\n' + results.join('\n') + '\n============================');

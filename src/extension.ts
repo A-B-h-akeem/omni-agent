@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { ChatViewProvider, PROPOSED_SCHEME, ProposedContentProvider } from './chatView';
 import { McpManager, McpServerConfig } from './core/mcp';
+import { AgentMode } from './core/tools/workspaceTools';
 import { ProviderStore } from './providerStore';
 import { addProviderFlow, pickProvider, testProviderFlow } from './providerSetup';
 import { addEngineFlow, EngineStore, pickEngine, testEngineFlow } from './engineStore';
@@ -203,6 +204,11 @@ export function activate(ctx: vscode.ExtensionContext) {
       if (e.affectsConfiguration('omniAgent')) chat.postState();
     }),
   );
+
+  // Test-only hook, registered only inside the integration-test harness.
+  if (process.env.OMNI_AGENT_TEST === '1') {
+    ctx.subscriptions.push(vscode.commands.registerCommand('omniAgent._testChatTurn', (text: string, mode: AgentMode) => chat.runTurnForTest(text, mode)));
+  }
 
   reloadMcp().catch((err) => log.error(`MCP startup: ${err}`));
 }
