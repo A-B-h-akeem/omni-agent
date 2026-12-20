@@ -1,4 +1,4 @@
-import { buildToolPrompt, parseToolCalls, toPromptModeMessages, ToolTagFilter } from './promptTools';
+import { buildToolPrompt, parseBareToolCalls, parseToolCalls, toPromptModeMessages, ToolTagFilter } from './promptTools';
 import { ToolOutcome, ToolRegistry } from './tools/registry';
 import {
   ChatMessage,
@@ -112,6 +112,13 @@ export class Agent {
           const parsed = parseToolCalls(content);
           calls = parsed.calls;
           content = parsed.cleanText;
+        }
+        if (!calls.length) {
+          const bare = parseBareToolCalls(content, opts.tools.specs().map((t) => t.name));
+          if (bare.length) {
+            calls = bare;
+            content = '';
+          }
         }
 
         if (result.usage && (result.usage.inputTokens || result.usage.outputTokens)) {

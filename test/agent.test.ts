@@ -256,3 +256,17 @@ test('security: symlinks/junctions cannot escape the workspace; odd-but-valid na
   assert.match((await tools.execute('read_file', JSON.stringify({ path: 'src/../../x' }), {})).output, /outside the workspace/);
   assert.match((await tools.execute('read_file', JSON.stringify({ path: 'a\u0000b' }), {})).output, /Invalid path/);
 });
+
+test('agent executes a tool call that the model wrote as bare JSON text', async () => {
+  const root = await tempWorkspace({ 'notes.md': 'secret word: PELICAN' });
+  const provider = new ScriptedProvider([
+    () => ({ content: '{"name": "read_file", "arguments": {"path": "notes.md"}}', toolCalls: [] }),
+    (req) => {
+      assert.match(req.messages.at(-1)!.content, /PELICAN/);
+      return { content: 'The secret word is PELICAN.', toolCalls: [] };
+    },
+  ]);
+  const stats = await new Agent().run('read notes.md', { provider, config: cfg, tools: createWorkspaceTools(host(root, true), 'ask'), systemPrompt: 's', maxSteps: 5 });
+  assert.equal(stats.toolCalls, 1);
+  assert.equal(stats.toolErrors, 0);
+});

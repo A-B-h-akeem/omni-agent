@@ -58,3 +58,26 @@ test('SSE parser handles CRLF, comments, multi-line data and a missing final bla
   for await (const m of readSSE(body)) got.push(m);
   assert.deepEqual(got, [{ event: 'a', data: 'one\ntwo' }, { event: undefined, data: 'last' }]);
 });
+
+test('bare JSON tool calls (qwen2.5-coder / llama3.1 style) are recognised, but only for real tools', async () => {
+  const { parseBareToolCalls } = await import('../src/core/promptTools.js');
+  const tools = ['get_exchange_rate', 'read_file'];
+  // Exactly what qwen2.5-coder:7b returned through Ollama in a real run:
+  const q = parseBareToolCalls('{"name": "get_exchange_rate", "arguments": {"from": "EUR", "to": "INR"}}', tools);
+  assert.deepEqual(q.map((c) => [c.name, JSON.parse(c.arguments)]), [['get_exchange_rate', { from: 'EUR', to: 'INR' }]]);
+  // llama-style "parameters", fenced, several calls, OpenAI-like nesting
+  assert.equal(parseBareToolCalls('```json\n{"name":"read_file","parameters":{"path":"a.ts"}}\n```', tools)[0].arguments, '{"path":"a.ts"}');
+  assert.equal(parseBareToolCalls('{"name":"read_file","arguments":{"path":"a"}}\n{"name":"read_file","arguments":{"path":"b"}}', tools).length, 2);
+  assert.equal(parseBareToolCalls('[{"type":"function","function":{"name":"read_file","arguments":"{\\"path\\":\\"x\\"}"}}]', tools)[0].arguments, '{"path":"x"}');
+  // Not tool calls: unknown names, prose, ordinary JSON answers, mixed text
+  assert.deepEqual(parseBareToolCalls('{"name": "rm_rf", "arguments": {}}', tools), []);
+  assert.deepEqual(parseBareToolCalls('{"name": "Alice", "age": 3}', tools), []);
+  assert.deepEqual(parseBareToolCalls('Here is the result: {"name":"read_file","arguments":{}}', tools), []);
+  assert.deepEqual(parseBareToolCalls('The answer is 42.', tools), []);
+  // Broken JSON in a clear attempt to call a real tool → still a call, so the tool can report the error.
+  const broken = parseBareToolCalls('```json\n{"name": "read_file", "arguments": {"path": "a\\q.ts"}}\n```', tools);
+  assert.equal(broken.length, 1);
+  assert.equal(broken[0].name, 'read_file');
+  assert.throws(() => JSON.parse(broken[0].arguments));
+  assert.deepEqual(parseBareToolCalls('{"name": "unknown_tool", "arguments": {bad json}}', tools), []);
+});

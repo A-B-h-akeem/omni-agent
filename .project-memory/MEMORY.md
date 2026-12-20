@@ -6,13 +6,13 @@ Asked about the project's past? If the answer isn't below or in a topic file, se
 VS Code extension (Cline-like): user configures any local model (Ollama/LM Studio/OpenAI-compatible) or remote API, for coding, data analysis, charts, voice cloning, 2D-to-3D, ad content (text/image/carousel/video), MCP servers. Code: `src/` (TS, esbuild), UI `media/`, tests `test/`.
 
 ## Current work
-- Goal: take Omni Agent to a production-grade, publishable extension (v0.5.0 preview)
-- Plan: `PLAN.md` phases 1–4 done; now release hardening
-- Done: security (workspace trust, symlink-safe paths, user-only risky settings), retries/backoff + stall timeout, chat persistence, a11y, lint, fuzz/perf tests, real MCP+model test, full-chat + Restricted-Mode VS Code tests, CI/release workflows, marketplace README/CHANGELOG/SECURITY/icon, lazy activation; git repo with commits
-- In progress: nothing
-- Next: 1. User must provide: GitHub repo URL (for package.json repository + pushing so CI runs), Marketplace publisher id + VSCE_PAT, optional OVSX_PAT. 2. Then set publisher in package.json, push, tag v0.5.0 → release workflow publishes.
-- Blockers / open questions: publishing is outward-facing — needs the user's accounts and explicit go-ahead.
-- Updated: 2026-12-18, Claude
+- Goal: find and verify the proper local model/engine for every task (user approved local only, no cloud)
+- Plan: none (PLAN.md phases done); this is post-release validation
+- Done: media engines benchmarked (reports/engine-scorecard.md): Kokoro TTS, Chatterbox cloning, SD-Turbo/SDXL-Turbo images, TripoSR 3D; engine scorecard command + presets; qwen3.5:4b chat B 84.1 (3 runs)
+- In progress: chat-model scorecards (3 runs/task) running in background: qwen3.5:9b, qwen2.5-coder:7b, llama3.1:8b, qwen3:8b, granite3.3:8b; output in session scratchpad models/ (cards.json, scorecard.md)
+- Next: 1. When done: copy results to reports/, apply per-mode recommendations (taskModels), stop Ollama. 2. Update README with recommended models. 3. Commit.
+- Blockers / open questions: publishing still needs user's GitHub URL, publisher id, VSCE_PAT
+- Updated: 2026-12-20, Claude
 
 ## Rules & gotchas
 - Don't start a new phase until the user explicitly asks. Never publish/push without explicit go-ahead.
@@ -23,6 +23,7 @@ VS Code extension (Cline-like): user configures any local model (Ollama/LM Studi
 - `src/core/` must not import `vscode`. Run with F5 ("Run Omni Agent").
 - Voice/3D/ad media go to dedicated engines, not the chat LLM.
 - Ollama must use kind "ollama" (native API); its /v1 endpoint ignores num_ctx and truncates at 4096 tokens.
+- Local engines live in C:/Users/abdul/omni-engines (venv-voice/image/3d/chatterbox, TripoSR src); stop servers before chat-model benchmarks (8 GB VRAM).
 - Real-model check: `qwen3.5:4b` is installed in the user's Ollama (start with `ollama serve`, stop it afterwards).
 - VS Code webviews block media playback without a click and disable WebCodecs audio encoders; never rely on MediaRecorder/AudioContext playback.
 - Small models send near-miss tool args: normalise known variants, but never silently change meaning (see `normalizeStep`, `normalizeSpec`).

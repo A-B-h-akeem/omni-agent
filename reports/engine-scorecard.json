@@ -1,0 +1,880 @@
+[
+  {
+    "engineId": "espeak",
+    "label": "eSpeak NG (local)",
+    "capability": "tts",
+    "score": 67.3,
+    "grade": "C",
+    "metrics": {
+      "wer": 0.0722,
+      "mos": 2.238,
+      "realTimeFactor": 0.035,
+      "avgLatencyMs": 135,
+      "failures": 0,
+      "score_intelligibility": 85.6,
+      "score_naturalness": 10.4,
+      "score_audio_quality": 100,
+      "score_natural_pace": 100,
+      "score_speed": 100
+    },
+    "items": [
+      {
+        "text": "Welcome to Brew and Co, where every cup is roasted fresh.",
+        "ms": 146,
+        "durationSec": 4.011,
+        "rtf": 0.036000000000000004,
+        "wpm": 165,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\espeak_tts_0.wav",
+        "transcript": "Welcome to brew and co, where every cup is roasted fresh.",
+        "wer": 0,
+        "mos": 2.412
+      },
+      {
+        "text": "Our summer sale ends on Friday, so order today and save twenty percent.",
+        "ms": 124,
+        "durationSec": 5.101,
+        "rtf": 0.024,
+        "wpm": 153,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\espeak_tts_1.wav",
+        "transcript": "Our summer sale ends on Friday, so order today, and save 20%.",
+        "wer": 0.0769,
+        "mos": 2.249
+      },
+      {
+        "text": "Doctor Patel will see you at three thirty in room twelve.",
+        "ms": 139,
+        "durationSec": 3.486,
+        "rtf": 0.04,
+        "wpm": 189,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\espeak_tts_2.wav",
+        "transcript": "Dr. Patel will see you at 3.30 in room 12.",
+        "wer": 0.2727,
+        "mos": 2.141
+      },
+      {
+        "text": "The quick brown fox jumps over the lazy dog near the riverbank.",
+        "ms": 130,
+        "durationSec": 4.025,
+        "rtf": 0.032,
+        "wpm": 179,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\espeak_tts_3.wav",
+        "transcript": "The quick brown fox dumps over the lazy dog near the riverbank.",
+        "wer": 0.0833,
+        "mos": 1.959
+      },
+      {
+        "text": "Please confirm your booking by replying yes or no.",
+        "ms": 138,
+        "durationSec": 3.423,
+        "rtf": 0.04,
+        "wpm": 158,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\espeak_tts_4.wav",
+        "transcript": "Please confirm your booking by replying yes or no.",
+        "wer": 0,
+        "mos": 2.314
+      },
+      {
+        "text": "Revenue rose steadily across all four regions this quarter.",
+        "ms": 134,
+        "durationSec": 3.596,
+        "rtf": 0.037000000000000005,
+        "wpm": 150,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\espeak_tts_5.wav",
+        "transcript": "revenue rose steadily across all four regions this quarter.",
+        "wer": 0,
+        "mos": 2.356
+      }
+    ],
+    "notes": []
+  },
+  {
+    "engineId": "kokoro",
+    "label": "Kokoro 82M (local)",
+    "capability": "tts",
+    "score": 95.3,
+    "grade": "A",
+    "metrics": {
+      "wer": 0.0583,
+      "mos": 4.507,
+      "realTimeFactor": 0.046,
+      "avgLatencyMs": 187,
+      "failures": 0,
+      "score_intelligibility": 88.3,
+      "score_naturalness": 100,
+      "score_audio_quality": 100,
+      "score_natural_pace": 100,
+      "score_speed": 100
+    },
+    "items": [
+      {
+        "text": "Welcome to Brew and Co, where every cup is roasted fresh.",
+        "ms": 200,
+        "durationSec": 4.125,
+        "rtf": 0.048,
+        "wpm": 160,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\kokoro_tts_0.wav",
+        "transcript": "Welcome to Brew & Co. where every cup is roasted fresh.",
+        "wer": 0,
+        "mos": 4.513
+      },
+      {
+        "text": "Our summer sale ends on Friday, so order today and save twenty percent.",
+        "ms": 205,
+        "durationSec": 4.975,
+        "rtf": 0.040999999999999995,
+        "wpm": 157,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\kokoro_tts_1.wav",
+        "transcript": "Our summer sale ends on Friday, so order today and save 20%.",
+        "wer": 0.0769,
+        "mos": 4.526
+      },
+      {
+        "text": "Doctor Patel will see you at three thirty in room twelve.",
+        "ms": 184,
+        "durationSec": 3.7,
+        "rtf": 0.05,
+        "wpm": 178,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\kokoro_tts_2.wav",
+        "transcript": "Dr. Patel will see you at 3.30 in room 12.",
+        "wer": 0.2727,
+        "mos": 4.508
+      },
+      {
+        "text": "The quick brown fox jumps over the lazy dog near the riverbank.",
+        "ms": 188,
+        "durationSec": 4.4,
+        "rtf": 0.043,
+        "wpm": 164,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\kokoro_tts_3.wav",
+        "transcript": "The quick brown fox jumps over the lazy dog near the riverbank.",
+        "wer": 0,
+        "mos": 4.512
+      },
+      {
+        "text": "Please confirm your booking by replying yes or no.",
+        "ms": 180,
+        "durationSec": 3.475,
+        "rtf": 0.052000000000000005,
+        "wpm": 155,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\kokoro_tts_4.wav",
+        "transcript": "Please confirm your booking by replying yes or no.",
+        "wer": 0,
+        "mos": 4.49
+      },
+      {
+        "text": "Revenue rose steadily across all four regions this quarter.",
+        "ms": 164,
+        "durationSec": 4.025,
+        "rtf": 0.040999999999999995,
+        "wpm": 134,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\kokoro_tts_5.wav",
+        "transcript": "Revenue rose steadily across all four regions this quarter.",
+        "wer": 0,
+        "mos": 4.495
+      }
+    ],
+    "notes": []
+  },
+  {
+    "engineId": "xtts",
+    "label": "XTTS-v2 (local)",
+    "capability": "tts",
+    "score": 92.9,
+    "grade": "A",
+    "metrics": {
+      "wer": 0.0583,
+      "mos": 4.29,
+      "realTimeFactor": 0.74,
+      "avgLatencyMs": 2965,
+      "failures": 0,
+      "score_intelligibility": 88.3,
+      "score_naturalness": 99.6,
+      "score_audio_quality": 100,
+      "score_natural_pace": 83.3,
+      "score_speed": 90.4
+    },
+    "items": [
+      {
+        "text": "Welcome to Brew and Co, where every cup is roasted fresh.",
+        "ms": 3060,
+        "durationSec": 4.075,
+        "rtf": 0.7509999999999999,
+        "wpm": 162,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\xtts_tts_0.wav",
+        "transcript": "Welcome to brew and co where every cup is roasted fresh.",
+        "wer": 0,
+        "mos": 4.497
+      },
+      {
+        "text": "Our summer sale ends on Friday, so order today and save twenty percent.",
+        "ms": 3872,
+        "durationSec": 5.014,
+        "rtf": 0.772,
+        "wpm": 156,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\xtts_tts_1.wav",
+        "transcript": "Our summer sale ends on Friday, so order today and save 20%.",
+        "wer": 0.0769,
+        "mos": 4.48
+      },
+      {
+        "text": "Doctor Patel will see you at three thirty in room twelve.",
+        "ms": 2191,
+        "durationSec": 3.009,
+        "rtf": 0.728,
+        "wpm": 219,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\xtts_tts_2.wav",
+        "transcript": "Dr. Patel will see you at 3.30 in room 12.",
+        "wer": 0.2727,
+        "mos": 4.035
+      },
+      {
+        "text": "The quick brown fox jumps over the lazy dog near the riverbank.",
+        "ms": 2952,
+        "durationSec": 3.851,
+        "rtf": 0.767,
+        "wpm": 187,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\xtts_tts_3.wav",
+        "transcript": "The quick brown fox jumps over the lazy dog near the riverbank.",
+        "wer": 0,
+        "mos": 4.453
+      },
+      {
+        "text": "Please confirm your booking by replying yes or no.",
+        "ms": 3206,
+        "durationSec": 4.449,
+        "rtf": 0.721,
+        "wpm": 121,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\xtts_tts_4.wav",
+        "transcript": "Please confirm your booking by replying, yes, or no.",
+        "wer": 0,
+        "mos": 3.921
+      },
+      {
+        "text": "Revenue rose steadily across all four regions this quarter.",
+        "ms": 2510,
+        "durationSec": 3.574,
+        "rtf": 0.7020000000000001,
+        "wpm": 151,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\xtts_tts_5.wav",
+        "transcript": "Revenue rose steadily across all four regions this quarter.",
+        "wer": 0,
+        "mos": 4.355
+      }
+    ],
+    "notes": []
+  },
+  {
+    "engineId": "chatterbox",
+    "label": "Chatterbox (local)",
+    "capability": "tts",
+    "score": 88.9,
+    "grade": "B",
+    "metrics": {
+      "wer": 0.0583,
+      "mos": 4.505,
+      "realTimeFactor": 1.5719999999999998,
+      "avgLatencyMs": 5864,
+      "failures": 0,
+      "score_intelligibility": 88.3,
+      "score_naturalness": 100,
+      "score_audio_quality": 100,
+      "score_natural_pace": 100,
+      "score_speed": 57.1
+    },
+    "items": [
+      {
+        "text": "Welcome to Brew and Co, where every cup is roasted fresh.",
+        "ms": 5844,
+        "durationSec": 3.76,
+        "rtf": 1.554,
+        "wpm": 176,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\chatterbox_tts_0.wav",
+        "transcript": "Welcome to Brew & Co., where every cup is roasted fresh.",
+        "wer": 0,
+        "mos": 4.505
+      },
+      {
+        "text": "Our summer sale ends on Friday, so order today and save twenty percent.",
+        "ms": 7117,
+        "durationSec": 4.6,
+        "rtf": 1.547,
+        "wpm": 170,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\chatterbox_tts_1.wav",
+        "transcript": "Our summer sale ends on Friday, so order today and save 20 percent.",
+        "wer": 0.0769,
+        "mos": 4.515
+      },
+      {
+        "text": "Doctor Patel will see you at three thirty in room twelve.",
+        "ms": 5389,
+        "durationSec": 3.36,
+        "rtf": 1.604,
+        "wpm": 196,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\chatterbox_tts_2.wav",
+        "transcript": "Dr. Patel will see you at 3.30 in room 12.",
+        "wer": 0.2727,
+        "mos": 4.506
+      },
+      {
+        "text": "The quick brown fox jumps over the lazy dog near the riverbank.",
+        "ms": 5696,
+        "durationSec": 3.8,
+        "rtf": 1.499,
+        "wpm": 189,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\chatterbox_tts_3.wav",
+        "transcript": "The quick brown fox jumps over the lazy dog near the riverbank.",
+        "wer": 0,
+        "mos": 4.504
+      },
+      {
+        "text": "Please confirm your booking by replying yes or no.",
+        "ms": 5195,
+        "durationSec": 3.16,
+        "rtf": 1.6440000000000001,
+        "wpm": 171,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\chatterbox_tts_4.wav",
+        "transcript": "Please confirm your booking by replying yes or no.",
+        "wer": 0,
+        "mos": 4.501
+      },
+      {
+        "text": "Revenue rose steadily across all four regions this quarter.",
+        "ms": 5945,
+        "durationSec": 3.76,
+        "rtf": 1.581,
+        "wpm": 144,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-KbyOAX\\chatterbox_tts_5.wav",
+        "transcript": "Revenue rose steadily across all four regions this quarter.",
+        "wer": 0,
+        "mos": 4.499
+      }
+    ],
+    "notes": []
+  },
+  {
+    "engineId": "xtts",
+    "label": "XTTS-v2 → af_bella",
+    "capability": "voice-clone",
+    "score": 77,
+    "grade": "B",
+    "metrics": {
+      "cloneMs": 39,
+      "similarity": 0.9225,
+      "sameVoiceBaseline": 0.9789,
+      "otherVoiceBaseline": 0.8004,
+      "wer": 0.1165,
+      "mos": 3.958,
+      "score_voice_similarity": 68.4,
+      "score_intelligibility": 76.7,
+      "score_naturalness": 85.1,
+      "score_audio_quality": 100
+    },
+    "items": [
+      {
+        "text": "Welcome to Brew and Co, where every cup is roasted fresh.",
+        "ms": 2991,
+        "durationSec": 3.99,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-j66Np9\\clone_af_bella_clone_af_bella_0.wav",
+        "similarity": 0.9195,
+        "wer": 0,
+        "transcript": "Welcome to Brew and Co. Where every cup is roasted fresh.",
+        "mos": 3.964
+      },
+      {
+        "text": "Our summer sale ends on Friday, so order today and save twenty percent.",
+        "ms": 4537,
+        "durationSec": 5.515,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-j66Np9\\clone_af_bella_clone_af_bella_1.wav",
+        "similarity": 0.9154,
+        "wer": 0.0769,
+        "transcript": "Our summer sale ends on Friday, so order today and save 20%.",
+        "mos": 3.877
+      },
+      {
+        "text": "Doctor Patel will see you at three thirty in room twelve.",
+        "ms": 2801,
+        "durationSec": 3.713,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-j66Np9\\clone_af_bella_clone_af_bella_2.wav",
+        "similarity": 0.9327,
+        "wer": 0.2727,
+        "transcript": "Dr Patel will see you at 3.30 in room 12.",
+        "mos": 4.034
+      }
+    ],
+    "notes": []
+  },
+  {
+    "engineId": "chatterbox",
+    "label": "Chatterbox → af_bella",
+    "capability": "voice-clone",
+    "score": 93.7,
+    "grade": "A",
+    "metrics": {
+      "cloneMs": 41,
+      "similarity": 0.9769,
+      "sameVoiceBaseline": 0.9789,
+      "otherVoiceBaseline": 0.8004,
+      "wer": 0.1165,
+      "mos": 4.407,
+      "score_voice_similarity": 98.9,
+      "score_intelligibility": 76.7,
+      "score_naturalness": 100,
+      "score_audio_quality": 100
+    },
+    "items": [
+      {
+        "text": "Welcome to Brew and Co, where every cup is roasted fresh.",
+        "ms": 7914,
+        "durationSec": 5,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-j66Np9\\cbclone_af_bella_clone_af_bella_0.wav",
+        "similarity": 0.9857,
+        "wer": 0,
+        "transcript": "Welcome to Brew and Co, where every cup is roasted fresh.",
+        "mos": 4.425
+      },
+      {
+        "text": "Our summer sale ends on Friday, so order today and save twenty percent.",
+        "ms": 7647,
+        "durationSec": 5.36,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-j66Np9\\cbclone_af_bella_clone_af_bella_1.wav",
+        "similarity": 0.9727,
+        "wer": 0.0769,
+        "transcript": "Our summer sale ends on Friday, so order today and save 20%.",
+        "mos": 4.451
+      },
+      {
+        "text": "Doctor Patel will see you at three thirty in room twelve.",
+        "ms": 5850,
+        "durationSec": 3.72,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-j66Np9\\cbclone_af_bella_clone_af_bella_2.wav",
+        "similarity": 0.9724,
+        "wer": 0.2727,
+        "transcript": "Dr. Patel will see you at 3.30 in room 12.",
+        "mos": 4.344
+      }
+    ],
+    "notes": []
+  },
+  {
+    "engineId": "xtts",
+    "label": "XTTS-v2 → am_michael",
+    "capability": "voice-clone",
+    "score": 64.3,
+    "grade": "C",
+    "metrics": {
+      "cloneMs": 40,
+      "similarity": 0.9103,
+      "sameVoiceBaseline": 0.9846,
+      "otherVoiceBaseline": 0.8509,
+      "wer": 0.1771,
+      "mos": 4.088,
+      "score_voice_similarity": 44.5,
+      "score_intelligibility": 64.6,
+      "score_naturalness": 90.8,
+      "score_audio_quality": 100
+    },
+    "items": [
+      {
+        "text": "Welcome to Brew and Co, where every cup is roasted fresh.",
+        "ms": 3345,
+        "durationSec": 4.406,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-j66Np9\\clone_am_michael_clone_am_michael_0.wav",
+        "similarity": 0.9091,
+        "wer": 0.1818,
+        "transcript": "Welcome to Bruin Co, where every cup is roasted fresh.",
+        "mos": 4.25
+      },
+      {
+        "text": "Our summer sale ends on Friday, so order today and save twenty percent.",
+        "ms": 4692,
+        "durationSec": 6.401,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-j66Np9\\clone_am_michael_clone_am_michael_1.wav",
+        "similarity": 0.8968,
+        "wer": 0.0769,
+        "transcript": "Our summer sale ends on Friday, so order today and save 20 percent.",
+        "mos": 4.259
+      },
+      {
+        "text": "Doctor Patel will see you at three thirty in room twelve.",
+        "ms": 3461,
+        "durationSec": 4.683,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-j66Np9\\clone_am_michael_clone_am_michael_2.wav",
+        "similarity": 0.9251,
+        "wer": 0.2727,
+        "transcript": "Dr. Patel will see you at 3.30 in room 12.",
+        "mos": 3.754
+      }
+    ],
+    "notes": []
+  },
+  {
+    "engineId": "chatterbox",
+    "label": "Chatterbox → am_michael",
+    "capability": "voice-clone",
+    "score": 87.5,
+    "grade": "B",
+    "metrics": {
+      "cloneMs": 39,
+      "similarity": 0.9692000000000001,
+      "sameVoiceBaseline": 0.9846,
+      "otherVoiceBaseline": 0.8509,
+      "wer": 0.1468,
+      "mos": 4.426,
+      "score_voice_similarity": 88.5,
+      "score_intelligibility": 70.6,
+      "score_naturalness": 100,
+      "score_audio_quality": 100
+    },
+    "items": [
+      {
+        "text": "Welcome to Brew and Co, where every cup is roasted fresh.",
+        "ms": 7105,
+        "durationSec": 4.12,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-j66Np9\\cbclone_am_michael_clone_am_michael_0.wav",
+        "similarity": 0.9729,
+        "wer": 0,
+        "transcript": "Welcome to Brew & Co. where every cup is roasted fresh.",
+        "mos": 4.455
+      },
+      {
+        "text": "Our summer sale ends on Friday, so order today and save twenty percent.",
+        "ms": 7912,
+        "durationSec": 5.48,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-j66Np9\\cbclone_am_michael_clone_am_michael_1.wav",
+        "similarity": 0.9658,
+        "wer": 0.0769,
+        "transcript": "Our summer sale ends on Friday, so order today and save 20%.",
+        "mos": 4.45
+      },
+      {
+        "text": "Doctor Patel will see you at three thirty in room twelve.",
+        "ms": 5217,
+        "durationSec": 3.36,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-j66Np9\\cbclone_am_michael_clone_am_michael_2.wav",
+        "similarity": 0.9688,
+        "wer": 0.3636,
+        "transcript": "Dr. Battelle will see you at 3.30 in room 12.",
+        "mos": 4.372
+      }
+    ],
+    "notes": []
+  },
+  {
+    "engineId": "sd-turbo",
+    "label": "SD-Turbo (local, 512px)",
+    "capability": "image",
+    "score": 89.5,
+    "grade": "B",
+    "metrics": {
+      "clipScore": 33.2,
+      "avgMsPerImage": 1556,
+      "completed": "6/6",
+      "score_prompt_match": 87.7,
+      "score_distinctiveness": 100,
+      "score_correct_format": 66.7,
+      "score_speed": 100
+    },
+    "items": [
+      {
+        "prompt": "a red sports car on a coastal road at sunset, photograph",
+        "ms": 6782,
+        "width": 512,
+        "height": 512,
+        "aspectOk": true,
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-LavsVo\\sdturbo_image_0.png",
+        "clip": 36.86,
+        "rank": 1
+      },
+      {
+        "prompt": "a bowl of fresh green salad with avocado, top view, food photography",
+        "ms": 467,
+        "width": 448,
+        "height": 576,
+        "aspectOk": true,
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-LavsVo\\sdturbo_image_1.png",
+        "clip": 31.52,
+        "rank": 1
+      },
+      {
+        "prompt": "a golden retriever puppy playing in fresh snow",
+        "ms": 453,
+        "width": 640,
+        "height": 384,
+        "aspectOk": false,
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-LavsVo\\sdturbo_image_2.png",
+        "clip": 35.29,
+        "rank": 1
+      },
+      {
+        "prompt": "a minimalist living room with a green velvet sofa and plants",
+        "ms": 569,
+        "width": 512,
+        "height": 512,
+        "aspectOk": true,
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-LavsVo\\sdturbo_image_3.png",
+        "clip": 34.9,
+        "rank": 1
+      },
+      {
+        "prompt": "a cup of cappuccino with latte art on a marble table",
+        "ms": 530,
+        "width": 448,
+        "height": 576,
+        "aspectOk": true,
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-LavsVo\\sdturbo_image_4.png",
+        "clip": 30.31,
+        "rank": 1
+      },
+      {
+        "prompt": "a mountain lake reflecting snowy peaks under a blue sky",
+        "ms": 535,
+        "width": 640,
+        "height": 384,
+        "aspectOk": false,
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-LavsVo\\sdturbo_image_5.png",
+        "clip": 30.09,
+        "rank": 1
+      }
+    ],
+    "notes": []
+  },
+  {
+    "engineId": "sdxl-turbo",
+    "label": "SDXL-Turbo (local, 1024px)",
+    "capability": "image",
+    "score": 89,
+    "grade": "B",
+    "metrics": {
+      "clipScore": 33.6,
+      "avgMsPerImage": 11400,
+      "completed": "6/6",
+      "score_prompt_match": 90.5,
+      "score_distinctiveness": 100,
+      "score_correct_format": 100,
+      "score_speed": 66.4
+    },
+    "items": [
+      {
+        "prompt": "a red sports car on a coastal road at sunset, photograph",
+        "ms": 28113,
+        "width": 1024,
+        "height": 1024,
+        "aspectOk": true,
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-LavsVo\\sdxlturbo_image_0.png",
+        "clip": 36.62,
+        "rank": 1
+      },
+      {
+        "prompt": "a bowl of fresh green salad with avocado, top view, food photography",
+        "ms": 9021,
+        "width": 896,
+        "height": 1152,
+        "aspectOk": true,
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-LavsVo\\sdxlturbo_image_1.png",
+        "clip": 33.15,
+        "rank": 1
+      },
+      {
+        "prompt": "a golden retriever puppy playing in fresh snow",
+        "ms": 8211,
+        "width": 1408,
+        "height": 768,
+        "aspectOk": true,
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-LavsVo\\sdxlturbo_image_2.png",
+        "clip": 32.94,
+        "rank": 1
+      },
+      {
+        "prompt": "a minimalist living room with a green velvet sofa and plants",
+        "ms": 7682,
+        "width": 1024,
+        "height": 1024,
+        "aspectOk": true,
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-LavsVo\\sdxlturbo_image_3.png",
+        "clip": 34.89,
+        "rank": 1
+      },
+      {
+        "prompt": "a cup of cappuccino with latte art on a marble table",
+        "ms": 7548,
+        "width": 896,
+        "height": 1152,
+        "aspectOk": true,
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-LavsVo\\sdxlturbo_image_4.png",
+        "clip": 31.45,
+        "rank": 1
+      },
+      {
+        "prompt": "a mountain lake reflecting snowy peaks under a blue sky",
+        "ms": 7824,
+        "width": 1408,
+        "height": 768,
+        "aspectOk": true,
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-LavsVo\\sdxlturbo_image_5.png",
+        "clip": 32.39,
+        "rank": 1
+      }
+    ],
+    "notes": []
+  },
+  {
+    "engineId": "triposr",
+    "label": "TripoSR (local)",
+    "capability": "image-to-3d",
+    "score": 94.2,
+    "grade": "A",
+    "metrics": {
+      "avgMs": 5682,
+      "completed": "3/3",
+      "avgTriangles": 87267,
+      "silhouetteIoU": 0.7759999999999999,
+      "coherence": 1,
+      "score_shape_fidelity": 83.6,
+      "score_coherence": 100,
+      "score_valid_mesh": 100,
+      "score_true_3d": 100,
+      "score_detail": 98.2,
+      "score_speed": 100
+    },
+    "items": [
+      {
+        "input": "teapot.png",
+        "ms": 5677,
+        "format": "glb",
+        "triangles": 114644,
+        "textures": 0,
+        "depthRatio": 0.7120000000000001,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-XG75HG\\triposr_model_0.glb",
+        "iou": 0.9109,
+        "coherence": 1,
+        "components": 4
+      },
+      {
+        "input": "chair.png",
+        "ms": 5714,
+        "format": "glb",
+        "triangles": 84894,
+        "textures": 0,
+        "depthRatio": 0.8320000000000001,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-XG75HG\\triposr_model_1.glb",
+        "iou": 0.482,
+        "coherence": 1,
+        "components": 3
+      },
+      {
+        "input": "sneaker.png",
+        "ms": 5654,
+        "format": "glb",
+        "triangles": 62264,
+        "textures": 0,
+        "depthRatio": 0.396,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-XG75HG\\triposr_model_2.glb",
+        "iou": 0.9362,
+        "coherence": 1,
+        "components": 1
+      }
+    ],
+    "notes": []
+  },
+  {
+    "engineId": "relief",
+    "label": "Built-in relief (2.5D)",
+    "capability": "image-to-3d",
+    "score": 57,
+    "grade": "D",
+    "metrics": {
+      "avgMs": 311,
+      "completed": "3/3",
+      "avgTriangles": 102396,
+      "silhouetteIoU": 0.39,
+      "coherence": 1,
+      "score_shape_fidelity": 0,
+      "score_coherence": 100,
+      "score_valid_mesh": 100,
+      "score_true_3d": 46.6,
+      "score_detail": 100,
+      "score_speed": 100
+    },
+    "items": [
+      {
+        "input": "teapot.png",
+        "ms": 334,
+        "format": "glb",
+        "triangles": 102396,
+        "textures": 1,
+        "depthRatio": 0.17,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-XG75HG\\relief_model_0.glb",
+        "iou": 0.5017,
+        "coherence": 1,
+        "components": 1
+      },
+      {
+        "input": "chair.png",
+        "ms": 299,
+        "format": "glb",
+        "triangles": 102396,
+        "textures": 1,
+        "depthRatio": 0.149,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-XG75HG\\relief_model_1.glb",
+        "iou": 0.2772,
+        "coherence": 1,
+        "components": 1
+      },
+      {
+        "input": "sneaker.png",
+        "ms": 299,
+        "format": "glb",
+        "triangles": 102396,
+        "textures": 1,
+        "depthRatio": 0.17,
+        "issues": [],
+        "path": "C:\\Users\\abdul\\AppData\\Local\\Temp\\omni-engine-bench-XG75HG\\relief_model_2.glb",
+        "iou": 0.3913,
+        "coherence": 1,
+        "components": 1
+      }
+    ],
+    "notes": []
+  }
+]

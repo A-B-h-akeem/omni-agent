@@ -24,6 +24,50 @@ export function buildToolPrompt(tools: ToolSpec[]): string {
   ].join('\n');
 }
 
+/**
+ * Some local models (e.g. qwen2.5-coder, llama3.1 via Ollama) answer a tool request with the
+ * call as bare JSON text — {"name": "...", "arguments": {...}} — instead of a structured tool
+ * call. Recognise that, but only when the whole reply is such JSON and every name is a tool
+ * that is actually available (so ordinary JSON in an answer is never mistaken for a call).
+ */
+export function parseBareToolCalls(text: string, toolNames: string[]): ToolCall[] {
+  let s = text.trim();
+  const fence = /^```(?:json|tool_call)?\s*([\s\S]*?)\s*```$/i.exec(s);
+  if (fence) s = fence[1].trim();
+  if (!s.startsWith('{') && !s.startsWith('[')) return [];
+  const names = new Set(toolNames);
+  const candidates: unknown[] = [];
+  // A clear attempt to call a real tool whose JSON is broken: pass it on so the tool reports
+  // "arguments are not valid JSON" and the model can retry (as with native tool calls).
+  const attempted = () => {
+    const m = /^\[?\s*\{\s*"name"\s*:\s*"([\w.-]+)"\s*,\s*"(?:arguments|parameters)"\s*:\s*([\s\S]*)$/.exec(s);
+    return m && names.has(m[1]) ? [{ id: `bare_${Date.now()}_0`, name: m[1], arguments: m[2].replace(/\}\s*\]?\s*$/, '') }] : [];
+  };
+  try {
+    const v = JSON.parse(s);
+    candidates.push(...(Array.isArray(v) ? v : [v]));
+  } catch {
+    // Several objects, one per line (or separated by ";").
+    for (const part of s.split(/\n+|;\s*(?=\{)/).map((x) => x.trim()).filter(Boolean)) {
+      try {
+        candidates.push(JSON.parse(part));
+      } catch {
+        return attempted();
+      }
+    }
+  }
+  const calls: ToolCall[] = [];
+  for (const [i, c] of candidates.entries()) {
+    const o = c as Record<string, unknown>;
+    const fn = (o?.function && typeof o.function === 'object' ? o.function : o) as Record<string, unknown>;
+    const name = fn?.name;
+    if (typeof name !== 'string' || !names.has(name)) return [];
+    const args = fn.arguments ?? fn.parameters ?? fn.args ?? {};
+    calls.push({ id: `bare_${Date.now()}_${i}`, name, arguments: typeof args === 'string' ? args : JSON.stringify(args) });
+  }
+  return calls;
+}
+
 export function parseToolCalls(text: string): { calls: ToolCall[]; cleanText: string } {
   const calls: ToolCall[] = [];
   const segments: string[] = [];
