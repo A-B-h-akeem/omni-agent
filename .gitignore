@@ -8,3 +8,5 @@ media/vendor/
 coverage/
 *.log
 .omni/
+__pycache__/
+*.pyc
