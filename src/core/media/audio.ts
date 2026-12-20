@@ -202,6 +202,37 @@ export function encodeWav(samples: Float32Array, sampleRate: number): Buffer {
   return Buffer.concat([h, data]);
 }
 
+/** Split a PCM WAV at a fraction of its length (used to hold out part of a voice sample as a baseline). */
+export function splitWav(buf: Buffer, fraction: number): [Buffer, Buffer] {
+  if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WAVE') throw new Error('Voice sample must be a WAV file.');
+  let off = 12;
+  let fmt: Buffer | undefined;
+  let data: Buffer | undefined;
+  while (off + 8 <= buf.length) {
+    const id = buf.toString('ascii', off, off + 4);
+    const size = Math.min(buf.readUInt32LE(off + 4), buf.length - off - 8);
+    if (id === 'fmt ') fmt = buf.subarray(off + 8, off + 8 + size);
+    else if (id === 'data') data = buf.subarray(off + 8, off + 8 + size);
+    off += 8 + size + (size % 2);
+  }
+  if (!fmt || !data || fmt.length < 16) throw new Error('WAV file is missing its fmt or data chunk.');
+  const block = fmt.readUInt16LE(12) || 1;
+  const cut = Math.floor((data.length * Math.min(0.95, Math.max(0.05, fraction))) / block) * block;
+  const wrap = (pcm: Buffer) => {
+    const h = Buffer.alloc(20);
+    h.write('RIFF', 0);
+    h.writeUInt32LE(4 + 8 + fmt!.length + 8 + pcm.length, 4);
+    h.write('WAVE', 8);
+    h.write('fmt ', 12);
+    h.writeUInt32LE(fmt!.length, 16);
+    const dh = Buffer.alloc(8);
+    dh.write('data', 0);
+    dh.writeUInt32LE(pcm.length, 4);
+    return Buffer.concat([h, fmt!, dh, pcm]);
+  };
+  return [wrap(data.subarray(0, cut)), wrap(data.subarray(cut))];
+}
+
 function db(v: number): number {
   return v <= 0 ? -120 : round(20 * Math.log10(v), 1);
 }

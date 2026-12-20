@@ -78,7 +78,8 @@ export async function addEngineFlow(store: EngineStore): Promise<EngineConfig | 
   if (!preset) return;
   const cfg: EngineConfig = { id: '', ...structuredClone(preset.cfg) };
 
-  if (cfg.kind === 'http' || cfg.kind === 'command') {
+  const needsSetup = (cfg.kind === 'http' && !cfg.request) || (cfg.kind === 'command' && !cfg.command);
+  if (needsSetup) {
     const caps = await vscode.window.showQuickPick(CAPS.map((c) => ({ label: c, picked: false })), { canPickMany: true, title: 'What can this engine do?' });
     if (!caps?.length) return;
     cfg.capabilities = caps.map((c) => c.label as Capability);
@@ -97,13 +98,13 @@ export async function addEngineFlow(store: EngineStore): Promise<EngineConfig | 
       cfg.args = JSON.parse(args);
       cfg.outputExt = await vscode.window.showInputBox({ title: 'Output file extension', value: cfg.capabilities.includes('image-to-3d') ? 'glb' : cfg.capabilities.includes('image') ? 'png' : cfg.capabilities.includes('video') ? 'mp4' : 'wav', ignoreFocusOut: true }) ?? undefined;
     }
-  } else {
+  } else if (cfg.kind !== 'http' && cfg.kind !== 'command') {
     const url = await vscode.window.showInputBox({ title: 'Engine URL', value: cfg.baseUrl, ignoreFocusOut: true, validateInput: (v) => (/^https?:\/\//.test(v) ? undefined : 'Enter an http(s) URL') });
     if (!url) return;
     cfg.baseUrl = url.trim();
   }
   let key: string | undefined;
-  if (cfg.requiresKey || cfg.kind === 'http') {
+  if (cfg.requiresKey || (cfg.kind === 'http' && needsSetup)) {
     key = await vscode.window.showInputBox({ title: 'API key', prompt: cfg.requiresKey ? 'Stored encrypted in Secret Storage' : 'Optional; use {{api_key}} in your request template', password: true, ignoreFocusOut: true });
     if (key === undefined) return;
     if (cfg.requiresKey && !key.trim()) return;
@@ -118,7 +119,7 @@ export async function addEngineFlow(store: EngineStore): Promise<EngineConfig | 
   for (let i = 2; store.list().some((e) => e.id === id); i++) id = `${preset.key}-${i}`;
   cfg.id = id;
   await store.save(cfg, key?.trim() || undefined);
-  if (cfg.kind === 'http') {
+  if (cfg.kind === 'http' && needsSetup) {
     const open = await vscode.window.showInformationMessage(`Added "${cfg.label}". Configure its request/response templates in settings.json (omniAgent.engines → ${id}).`, 'Open settings.json');
     if (open) await vscode.commands.executeCommand('workbench.action.openSettingsJson');
   } else {

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { Agent } from '../src/core/agent';
 import { checkAdCopy, composeSlide, contrastRatio, resolveFormat, wrapText } from '../src/core/media/ads';
 import { analyzeAudio, encodeWav } from '../src/core/media/audio';
-import { EngineConfig, fill, getPath, MediaEngine, nearestAspect, snapSize } from '../src/core/media/engines';
+import { engineHttp, EngineConfig, fill, getPath, MediaEngine, nearestAspect, snapSize } from '../src/core/media/engines';
 import { createMediaTools, imageInfo, MediaHost, MediaRender } from '../src/core/media/mediaTools';
 import { analyzeModel, buildReliefGlb } from '../src/core/media/model3d';
 import { encodePng } from '../src/core/media/png';
@@ -56,8 +56,22 @@ test('3D: relief builder produces a valid, closed, textured GLB', () => {
   const r = analyzeModel(glb, 'x.glb');
   assert.equal(r.format, 'glb');
   assert.equal(r.meshes, 1);
-  assert.equal(r.vertices, 20);
-  assert.equal(r.triangles, 18 + 2 + 4 * 3 * 2);
+  assert.equal(r.vertices, 32, 'front + back grid');
+  assert.equal(r.triangles, 18 + 18 + 12 * 2, 'front + back + wall strips');
+  // Closed and manifold: every edge is shared by exactly two triangles (3D-printable).
+  const jsonLen = glb.readUInt32LE(12);
+  const gltf = JSON.parse(glb.subarray(20, 20 + jsonLen).toString('utf8'));
+  const bin = glb.subarray(20 + jsonLen + 8);
+  const view = gltf.bufferViews[gltf.accessors[2].bufferView];
+  const idx = new Uint32Array(bin.buffer.slice(bin.byteOffset + view.byteOffset, bin.byteOffset + view.byteOffset + view.byteLength));
+  const edges = new Map<string, number>();
+  for (let i = 0; i < idx.length; i += 3) {
+    for (const [p, q] of [[idx[i], idx[i + 1]], [idx[i + 1], idx[i + 2]], [idx[i + 2], idx[i]]]) {
+      const k = p < q ? `${p}-${q}` : `${q}-${p}`;
+      edges.set(k, (edges.get(k) ?? 0) + 1);
+    }
+  }
+  assert.ok([...edges.values()].every((n) => n === 2), 'watertight and manifold');
   assert.equal(r.textures, 1);
   assert.deepEqual(r.bounds!.size, [1, 1, 0.22]);
   assert.deepEqual(r.issues, []);
@@ -391,7 +405,7 @@ test('3D tools: built-in relief fallback, mesh report, viewer', async () => {
   const reg = new ToolRegistry(createMediaTools(mediaHost(root, renders).host, '3d'));
   const r = await reg.execute('image_to_3d', JSON.stringify({ image: 'logo.png', save_as: 'out/logo.glb', depth: 0.3 }), {});
   assert.equal(r.ok, true, r.output);
-  assert.match(r.output, /Saved out\/logo\.glb[\s\S]*GLB: 1 mesh\(es\), 24 vertices[\s\S]*Mesh checks passed[\s\S]*built-in relief/);
+  assert.match(r.output, /Saved out\/logo\.glb[\s\S]*GLB: 1 mesh\(es\), 40 vertices[\s\S]*Mesh checks passed[\s\S]*built-in relief/);
   assert.deepEqual(renders.map((x) => x.kind), ['heightmap', 'model3d']);
   const insp = await reg.execute('inspect_3d', JSON.stringify({ path: 'out/logo.glb' }), {});
   assert.match(insp.output, /1 texture/);
@@ -482,4 +496,26 @@ test('END-TO-END ads mode through the agent loop: check copy → fix → carouse
   assert.equal(stats.toolErrors, 0);
   assert.equal(stats.toolCalls, 3);
   await fs.access(path.join(root, 'media', 'ads', 'yoga', 'slide_02.png'));
+});
+
+test('engines: slow jobs are not cut off by the default 300 s fetch timeout (own agent, timeouts configurable)', async () => {
+  const image = png();
+  const srv = await startServer((_req, res) => {
+    // Simulates a slow local engine: headers arrive only after the job is done.
+    setTimeout(() => {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ data: [{ b64_json: image.toString('base64') }] }));
+    }, 3500); // undici checks timeouts with ~1 s granularity, so keep wide margins
+  });
+  const saved = { ...engineHttp };
+  try {
+    const e = new MediaEngine({ id: 'slow', kind: 'openai-images', baseUrl: `${srv.url}/v1`, local: true });
+    engineHttp.headersTimeoutMs = 1000; // shorter than the job → must fail (proves the agent is used)
+    await assert.rejects(e.generateImage({ prompt: 'x', width: 512, height: 512 }), /Cannot reach|timeout|Headers/i);
+    engineHttp.headersTimeoutMs = 0; // default: unlimited → succeeds
+    assert.deepEqual((await e.generateImage({ prompt: 'x', width: 512, height: 512 })).data, image);
+  } finally {
+    Object.assign(engineHttp, saved);
+    await srv.close();
+  }
 });

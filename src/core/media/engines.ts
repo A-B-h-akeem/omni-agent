@@ -1,7 +1,22 @@
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { Agent } from 'undici';
 import { ProviderError } from '../types';
+
+/**
+ * Media jobs (local 3D, video, large images) can take longer than Node's default 300 s
+ * headers timeout. Engine requests use their own agent; cancellation still works through
+ * the AbortSignal. The global dispatcher is left alone (the extension host is shared).
+ */
+export const engineHttp = { headersTimeoutMs: 0, bodyTimeoutMs: 0 };
+let agent: { a: Agent; h: number; b: number } | undefined;
+function dispatcher(): Agent {
+  if (!agent || agent.h !== engineHttp.headersTimeoutMs || agent.b !== engineHttp.bodyTimeoutMs) {
+    agent = { a: new Agent({ headersTimeout: engineHttp.headersTimeoutMs, bodyTimeout: engineHttp.bodyTimeoutMs, connectTimeout: 30_000 }), h: engineHttp.headersTimeoutMs, b: engineHttp.bodyTimeoutMs };
+  }
+  return agent.a;
+}
 
 /*
  * Media engines: dedicated models/services for things a chat LLM cannot do
@@ -363,7 +378,7 @@ export class MediaEngine {
     const headers = { ...(raw ? {} : this.authHeaders()), ...(init.headers as Record<string, string> | undefined) };
     let res: Response;
     try {
-      res = await fetch(url, { ...init, headers, signal });
+      res = await fetch(url, { ...init, headers, signal, dispatcher: dispatcher() } as RequestInit);
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') throw err;
       throw new ProviderError(`Cannot reach ${url} (${(err as any)?.cause?.code ?? (err as Error).message}). ${this.cfg.local ? 'Is the local engine running?' : ''}`.trim());
@@ -494,7 +509,7 @@ export function nearestAspect(w: number, h: number): string {
 }
 
 async function download(url: string, signal?: AbortSignal): Promise<Buffer> {
-  const res = await fetch(url, { signal });
+  const res = await fetch(url, { signal, dispatcher: dispatcher() } as RequestInit);
   if (!res.ok) throw new ProviderError(`Download failed: HTTP ${res.status} from ${url}`);
   return Buffer.from(await res.arrayBuffer());
 }
@@ -520,6 +535,12 @@ export interface EnginePreset {
 }
 
 export const ENGINE_PRESETS: EnginePreset[] = [
+  // ---- Omni Agent's bundled local servers (resources/engines; see docs/LOCAL_ENGINES.md) ----
+  { key: 'omni-kokoro', label: 'Omni local voice server — Kokoro speech (recommended TTS)', detail: 'python resources/engines/voice_server.py · Apache-2.0 · natural, very fast', cfg: { kind: 'openai-speech', baseUrl: 'http://127.0.0.1:8020/v1', model: 'kokoro', local: true, options: { voice: 'af_heart' } } },
+  { key: 'omni-chatterbox', label: 'Omni local voice server — Chatterbox cloning (recommended, commercial-friendly)', detail: 'voice_server.py --clone-backend chatterbox --port 8021 · MIT · watermarked output', cfg: { kind: 'xtts', baseUrl: 'http://127.0.0.1:8021', local: true } },
+  { key: 'omni-xtts', label: 'Omni local voice server — XTTS-v2 cloning', detail: 'voice_server.py --clone-backend xtts · non-commercial licence (CPML)', cfg: { kind: 'xtts', baseUrl: 'http://127.0.0.1:8020', local: true, options: { language: 'en' } } },
+  { key: 'omni-image', label: 'Omni local image server — SD-Turbo / SDXL-Turbo', detail: 'python resources/engines/image_server.py · ~1.5 s per image on an 8 GB GPU', cfg: { kind: 'openai-images', baseUrl: 'http://127.0.0.1:7861/v1', model: 'stabilityai/sd-turbo', local: true, options: { sizes: ['512x512', '448x576', '640x384'] } } },
+  { key: 'omni-triposr', label: 'Omni local 3D server — TripoSR image → 3D (recommended)', detail: 'python resources/engines/triposr_server.py · MIT · ~5 s per model', cfg: { kind: 'http', capabilities: ['image-to-3d'], local: true, request: { url: 'http://127.0.0.1:8031/generate', bodyType: 'multipart', body: { image: '@image' } }, response: { type: 'binary', ext: 'glb' } } },
   // ---- local ----
   { key: 'a1111', label: 'Stable Diffusion WebUI (Automatic1111 / Forge / SD.Next)', detail: 'Local images · start with --api · http://127.0.0.1:7860', cfg: { kind: 'a1111', baseUrl: 'http://127.0.0.1:7860', local: true } },
   { key: 'localai-images', label: 'LocalAI / any OpenAI-compatible image server', detail: 'Local images · /v1/images/generations', cfg: { kind: 'openai-images', baseUrl: 'http://127.0.0.1:8080/v1', model: 'stablediffusion', local: true } },

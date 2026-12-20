@@ -153,22 +153,31 @@ export function buildReliefGlb(map: HeightMap, texturePng: Buffer | undefined, o
     }
   }
   if (opts.base !== false) {
-    // Back plate + side walls so the relief is a closed, printable solid.
+    // Flat back + side-wall strips: a closed, manifold solid (every edge shared by exactly two
+    // triangles, outward-facing winding) so it can be 3D-printed and processed by any tool.
     const back = pos.length / 3;
-    const corners = [[-0.5 * sx, 0.5 * sy], [0.5 * sx, 0.5 * sy], [-0.5 * sx, -0.5 * sy], [0.5 * sx, -0.5 * sy]];
-    for (const [cx, cy] of corners) { pos.push(cx, cy, -0.02); uv.push(0, 0); }
-    idx.push(back, back + 1, back + 2, back + 1, back + 3, back + 2);
-    const edge = (list: number[], cornerA: number, cornerB: number) => {
-      for (let i = 0; i < list.length - 1; i++) idx.push(list[i], list[i + 1], cornerA, list[i + 1], cornerB, cornerA);
-    };
-    const top = Array.from({ length: w }, (_, x) => x);
-    const bottom = Array.from({ length: w }, (_, x) => (h - 1) * w + x).reverse();
-    const left = Array.from({ length: h }, (_, y) => y * w).reverse();
-    const right = Array.from({ length: h }, (_, y) => y * w + w - 1);
-    edge(top, back, back + 1);
-    edge(right, back + 1, back + 3);
-    edge(bottom, back + 3, back + 2);
-    edge(left, back + 2, back);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        pos.push((x / (w - 1) - 0.5) * sx, (0.5 - y / (h - 1)) * sy, -0.02);
+        uv.push(x / (w - 1), y / (h - 1));
+      }
+    }
+    for (let y = 0; y < h - 1; y++) {
+      for (let x = 0; x < w - 1; x++) {
+        const a = back + y * w + x, b = a + 1, c = a + w, d = c + 1;
+        idx.push(a, b, c, b, d, c); // reversed winding → faces away from the viewer
+      }
+    }
+    // Boundary loop, clockwise as seen from the front: top L→R, right T→B, bottom R→L, left B→T.
+    const loop: number[] = [];
+    for (let x = 0; x < w - 1; x++) loop.push(x);
+    for (let y = 0; y < h - 1; y++) loop.push(y * w + w - 1);
+    for (let x = w - 1; x > 0; x--) loop.push((h - 1) * w + x);
+    for (let y = h - 1; y > 0; y--) loop.push(y * w);
+    for (let i = 0; i < loop.length; i++) {
+      const a = loop[i], b = loop[(i + 1) % loop.length];
+      idx.push(a, b, a + back, b, b + back, a + back);
+    }
   }
   return encodeGlb(pos, uv, idx, texturePng);
 }

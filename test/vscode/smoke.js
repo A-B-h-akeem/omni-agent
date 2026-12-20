@@ -69,7 +69,7 @@ exports.run = async function () {
 
   await check('all commands registered', async () => {
     const all = await vscode.commands.getCommands(true);
-    for (const c of ['newChat', 'addProvider', 'removeProvider', 'selectProvider', 'testProvider', 'setApiKey', 'reloadMcp', 'openSettings', 'showLog', 'showSampleViews', 'showSampleMedia', 'addEngine', 'testEngine', 'removeEngine', 'setEngineKey', 'runScorecard', 'showScorecard', 'selfTest']) {
+    for (const c of ['newChat', 'addProvider', 'removeProvider', 'selectProvider', 'testProvider', 'setApiKey', 'reloadMcp', 'openSettings', 'showLog', 'showSampleViews', 'showSampleMedia', 'addEngine', 'testEngine', 'removeEngine', 'setEngineKey', 'runScorecard', 'showScorecard', 'selfTest', 'runEngineScorecard']) {
       assert.ok(all.includes(`omniAgent.${c}`), `missing omniAgent.${c}`);
     }
   });

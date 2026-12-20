@@ -129,6 +129,11 @@
         "command": "omniAgent.selfTest",
         "title": "Run Self-Test (check models, MCP, engines, views)",
         "category": "Omni Agent"
+      },
+      {
+        "command": "omniAgent.runEngineScorecard",
+        "title": "Run Engine Scorecard (compare speech, cloning, image and 3D engines)",
+        "category": "Omni Agent"
       }
     ],
     "menus": {
@@ -319,6 +324,23 @@
           "type": "object",
           "default": {},
           "markdownDescription": "Default engine id per capability, e.g. `{ \"image\": \"a1111\", \"tts\": \"kokoro\", \"voice-clone\": \"xtts\", \"image-to-3d\": \"meshy\" }`."
+        },
+        "omniAgent.evaluatorPython": {
+          "type": "object",
+          "default": {},
+          "scope": "application",
+          "markdownDescription": "Python executables used by the engine scorecard's quality evaluators (see docs/LOCAL_ENGINES.md): `audio` (faster-whisper, transformers, torch — speech recognition, naturalness, voice similarity), `image` (transformers CLIP), `mesh` (trimesh, scikit-image). Example: `{ \"audio\": \"C:/omni-engines/venv-voice/Scripts/python.exe\" }`.",
+          "properties": {
+            "audio": {
+              "type": "string"
+            },
+            "image": {
+              "type": "string"
+            },
+            "mesh": {
+              "type": "string"
+            }
+          }
         }
       }
     }
@@ -339,6 +361,7 @@
     "cross-spawn": "7.1.2",
     "mediabunny": "1.66.4",
     "mermaid": "12.4.1",
+    "undici": "7.30.3",
     "vega": "6.4.0",
     "vega-embed": "7.4.0",
     "vega-lite": "6.5.0"

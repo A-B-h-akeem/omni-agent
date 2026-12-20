@@ -7,6 +7,7 @@ import { addProviderFlow, pickProvider, testProviderFlow } from './providerSetup
 import { addEngineFlow, EngineStore, pickEngine, testEngineFlow } from './engineStore';
 import { VizPanel } from './vizPanel';
 import { runScorecardFlow, runSelfTest, showLastScorecard } from './scorecardCommands';
+import { runEngineScorecardFlow } from './engineScorecardCommand';
 import { composeSlide } from './core/media/ads';
 import { analyzeAudio, encodeWav } from './core/media/audio';
 import { analyzeModel, buildReliefGlb } from './core/media/model3d';
@@ -134,6 +135,7 @@ export function activate(ctx: vscode.ExtensionContext) {
     }),
     vscode.commands.registerCommand('omniAgent.runScorecard', () => runScorecardFlow(ctx, store, viz, log)),
     vscode.commands.registerCommand('omniAgent.showScorecard', () => showLastScorecard(ctx, viz)),
+    vscode.commands.registerCommand('omniAgent.runEngineScorecard', () => runEngineScorecardFlow(ctx, engines, viz, log)),
     vscode.commands.registerCommand('omniAgent.selfTest', () => runSelfTest(store, engines, mcp!, viz)),
     vscode.commands.registerCommand('omniAgent.addEngine', () => addEngineFlow(engines)),
     vscode.commands.registerCommand('omniAgent.removeEngine', async () => {
