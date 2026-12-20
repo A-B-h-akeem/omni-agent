@@ -9,3 +9,4 @@
 !SECURITY.md
 **/__pycache__/**
 **/*.pyc
+!docs/LOCAL_ENGINES.md

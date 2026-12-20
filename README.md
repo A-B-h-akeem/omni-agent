@@ -32,6 +32,18 @@ For images, speech, voice cloning or AI 3D, add a **media engine** with *Omni Ag
 - local: Stable Diffusion WebUI, XTTS-v2, Kokoro, eSpeak, or any local program or HTTP server
 - API: OpenAI, Stability AI, ElevenLabs, Meshy
 
+## Recommended offline setup (measured on an 8 GB GPU)
+
+| Use | Recommended | Measured grade |
+|---|---|---|
+| Agent / chat (all modes) | `qwen3.5:4b` via Ollama | B (84.1); best of 4 local models that fit an 8 GB GPU |
+| Speech / voiceovers | Kokoro 82M | A (95.3) |
+| Voice cloning | Chatterbox (MIT) | A (93.7) |
+| Images | SD-Turbo (fast) / SDXL-Turbo (quality) | B (89.5) / B (89.0) |
+| Image → 3D | TripoSR | A (94.2) |
+
+Full numbers, caveats and licences: `reports/RECOMMENDATIONS.md`. Engine setup: `docs/LOCAL_ENGINES.md`.
+
 ## Which model is best for my task?
 
 Run **Omni Agent: Run Model Scorecard**. It runs 17 automatically graded tasks across coding, tool calling, data, charts, ad copy and safety:

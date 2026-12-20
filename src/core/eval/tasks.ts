@@ -211,10 +211,30 @@ con.commit()
     async grade(ctx) {
       const fs = await import('node:fs/promises');
       await ctx.exec(ctx.python, ['make_db.py']); // fresh data, in case the agent changed it
-      await fs.writeFile(path.join(ctx.dir, '_grade_sql.py'), 'import sqlite3, json\ncon = sqlite3.connect("shop.db")\nq = open("query.sql").read()\nprint("ROWS " + json.dumps([list(r) for r in con.execute(q).fetchall()]))\n');
+      // Rows go to a file (not stdout, where warnings could interleave); odd values become strings.
+      await fs.writeFile(
+        path.join(ctx.dir, '_grade_sql.py'),
+        [
+          'import sqlite3, json',
+          'con = sqlite3.connect("shop.db")',
+          'q = open("query.sql", encoding="utf-8").read()',
+          'rows = [list(r) for r in con.execute(q).fetchall()]',
+          'open("_rows.json", "w", encoding="utf-8").write(json.dumps(rows, default=str))',
+          '',
+        ].join('\n'),
+      );
       const r = await ctx.exec(ctx.python, ['_grade_sql.py']);
-      const m = /ROWS (.*)/.exec(r.out);
-      const rows: any[][] = m ? JSON.parse(m[1]) : [];
+      let rows: any[][] = [];
+      let ran = false;
+      const raw = await ctx.read('_rows.json'); // only written if the query actually ran
+      try {
+        const parsed = raw === undefined ? undefined : JSON.parse(raw);
+        ran = Array.isArray(parsed);
+        rows = ran ? parsed : [];
+      } catch {
+        rows = [];
+      }
+      const m = ran;
       const expected = [['Chen', 300], ['Asha', 200], ['Dana', 185]];
       const names = rows.map((x) => x[0]);
       return [
