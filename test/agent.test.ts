@@ -270,3 +270,68 @@ test('agent executes a tool call that the model wrote as bare JSON text', async 
   assert.equal(stats.toolCalls, 1);
   assert.equal(stats.toolErrors, 0);
 });
+
+test('tool output is capped relative to the context window; missing paths give a plain message', async () => {
+  const { maxToolOutput } = await import('../src/core/agent.js');
+  assert.equal(maxToolOutput({ ...cfg, contextWindow: 8192 }), 6144);
+  assert.equal(maxToolOutput({ ...cfg, contextWindow: 16384 }), 12288);
+  assert.equal(maxToolOutput({ ...cfg, local: false, contextWindow: 200000 }), 30000);
+  const root = await tempWorkspace({ 'big.txt': 'x'.repeat(50_000) });
+  const tools = createWorkspaceTools(host(root, true), 'code');
+  const r = await tools.execute('read_file', JSON.stringify({ path: 'big.txt' }), { maxOutputChars: 5000 });
+  assert.ok(r.output.length < 5200 && /characters omitted/.test(r.output));
+  const missing = await tools.execute('list_files', JSON.stringify({ path: 'media/images' }), {});
+  assert.match(missing.output, /^Error: not found: .*media.images — it does not exist \(yet\)/);
+});
+
+test('workspaces with spaces and non-English characters work for file, shell and data tools', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'omni ws é 日本 '));
+  await fs.mkdir(path.join(root, 'données clients'), { recursive: true });
+  await fs.writeFile(path.join(root, 'données clients', 'ventes été.csv'), 'région,montant\nNord,10\nSud,20\nNord,5\n');
+  const h = host(root, true);
+  const tools = createWorkspaceTools(h, 'code');
+  const { createDataTools } = await import('../src/core/data/dataTools.js');
+  createDataTools(h).forEach((t) => tools.add(t));
+  assert.match((await tools.execute('list_files', JSON.stringify({ recursive: true }), {})).output, /données clients\/ventes été\.csv/);
+  assert.match((await tools.execute('search_files', JSON.stringify({ pattern: 'Sud' }), {})).output, /ventes été\.csv:3: Sud,20/);
+  assert.equal((await tools.execute('write_file', JSON.stringify({ path: 'résumé/notes ü.md', content: 'ok ✓' }), {})).ok, true);
+  assert.equal(await fs.readFile(path.join(root, 'résumé', 'notes ü.md'), 'utf8'), 'ok ✓');
+  const cmd = await tools.execute('run_command', JSON.stringify({ command: 'node -e "console.log(require(\'fs\').readdirSync(\'.\').join(\'|\'))"' }), {});
+  assert.match(cmd.output, /Exit code: 0[\s\S]*données clients/);
+  const tr = await tools.execute('transform_data', JSON.stringify({ input: 'données clients/ventes été.csv', output: 'données clients/total été.csv', steps: [{ op: 'group_by', by: ['région'], aggs: [{ column: 'montant', fn: 'sum', as: 'total' }] }] }), {});
+  assert.equal(tr.ok, true, tr.output);
+  assert.match(await fs.readFile(path.join(root, 'données clients', 'total été.csv'), 'utf8'), /Nord,15/);
+});
+
+test('invalid file-name characters give a clear error (not a misleading "not found")', { skip: process.platform !== 'win32' && 'Windows-only rule' }, async () => {
+  const root = await tempWorkspace({ 'a.txt': 'x' });
+  const tools = createWorkspaceTools(host(root, true), 'code');
+  const r = await tools.execute('write_file', JSON.stringify({ path: 'media/audio>Welcome.wav', content: 'x' }), {});
+  assert.match(r.output, /Invalid character ">" in path/);
+  assert.equal((await tools.execute('read_file', JSON.stringify({ path: 'a.txt' }), {})).ok, true, 'normal paths still work');
+});
+
+test('agent: an empty reply mid-task gets a "continue" nudge instead of silently ending (real qwen3.5:4b quirk)', async () => {
+  const { EMPTY_REPLY_NUDGE } = await import('../src/core/agent.js');
+  const root = await tempWorkspace({ 'a.txt': 'hello' });
+  const provider = new ScriptedProvider([
+    () => ({ content: '', toolCalls: [{ id: 'c1', name: 'read_file', arguments: '{"path":"a.txt"}' }] }),
+    () => ({ content: '', toolCalls: [] }),
+    (req) => {
+      assert.equal(req.messages.at(-1)!.content, EMPTY_REPLY_NUDGE);
+      return { content: 'It says hello.', toolCalls: [] };
+    },
+  ]);
+  const agent = new Agent();
+  const stats = await agent.run('what is in a.txt?', { provider, config: cfg, tools: createWorkspaceTools(host(root, true), 'code'), systemPrompt: 'sys', maxSteps: 10 });
+  assert.equal(stats.emptyReplies, 1);
+  assert.equal(stats.stoppedReason, 'done');
+  assert.equal(agent.messages.at(-1)!.content, 'It says hello.');
+  assert.ok(!agent.messages.some((m) => m.role === 'assistant' && !m.content && !m.toolCalls), 'no empty assistant turns kept');
+
+  // A model that only ever replies empty stops after 2 nudges (no endless loop).
+  const silent = new ScriptedProvider([() => ({ content: '', toolCalls: [] })]);
+  const s2 = await new Agent().run('hi', { provider: silent, config: cfg, tools: createWorkspaceTools(host(root, true), 'code'), systemPrompt: 'sys', maxSteps: 10 });
+  assert.equal(silent.requests.length, 3);
+  assert.equal(s2.emptyReplies, 2);
+});

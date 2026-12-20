@@ -42,6 +42,8 @@ export interface RunStats {
   toolMode: 'native' | 'prompt' | 'none';
   /** A reply was cut off by the model's token/context limit. */
   truncated: boolean;
+  /** Empty model replies that were answered with a "continue" nudge. */
+  emptyReplies?: number;
   stoppedReason: 'done' | 'max_steps' | 'aborted';
 }
 
@@ -49,6 +51,9 @@ export interface RunStats {
  * The model ⇄ tools loop: send history + tools, stream the reply, run any tool
  * calls, feed results back, repeat until the model answers without tools.
  */
+const MAX_EMPTY_NUDGES = 2;
+export const EMPTY_REPLY_NUDGE = '(Your last reply was empty. Continue the task: call the next tool you need, or give your final answer.)';
+
 export class Agent {
   /** Canonical history (no system message). */
   messages: ChatMessage[] = [];
@@ -74,6 +79,7 @@ export class Agent {
       stoppedReason: 'done',
     };
     let generationMs = 0;
+    let emptyNudges = 0;
 
     this.messages.push({ role: 'user', content: userText });
 
@@ -130,6 +136,14 @@ export class Agent {
           stats.outputTokens += estimateTokens(result.content + calls.map((c) => c.name + c.arguments).join(''));
         }
 
+        // Small local models sometimes return a completely empty reply mid-task (measured: qwen3.5:4b after
+        // profile_data, ~1 run in 5). Treating that as "done" silently drops the task, so nudge the model instead.
+        if (!calls.length && !content.trim() && emptyNudges < MAX_EMPTY_NUDGES && !opts.signal?.aborted) {
+          emptyNudges++;
+          stats.emptyReplies = emptyNudges;
+          this.messages.push({ role: 'user', content: EMPTY_REPLY_NUDGE });
+          continue;
+        }
         this.messages.push({ role: 'assistant', content, toolCalls: calls.length ? calls : undefined });
         if (!calls.length) break;
 
@@ -143,7 +157,7 @@ export class Agent {
             break;
           }
           cb.onToolCall?.(call);
-          const outcome = await opts.tools.execute(call.name, call.arguments, { signal: opts.signal });
+          const outcome = await opts.tools.execute(call.name, call.arguments, { signal: opts.signal, maxOutputChars: maxToolOutput(opts.config) });
           stats.toolCalls++;
           if (!outcome.ok) stats.toolErrors++;
           cb.onToolResult?.(call, outcome);
@@ -220,14 +234,23 @@ export class Agent {
   }
 }
 
+/** Keep any single tool result to ~¾ of the context window (in characters), so one big output cannot crowd out the conversation. */
+export function maxToolOutput(cfg: ProviderConfig): number {
+  const window = cfg.contextWindow ?? (cfg.local ? 16384 : 128000);
+  return Math.max(4000, Math.min(30_000, Math.round(window * 0.75)));
+}
+
+/** Conservative token estimate for budgeting: code, CSV and JSON pack ~3 characters per token. */
+const budgetTokens = (text: string) => Math.ceil(text.length / 3);
+
 function budgetFor(cfg: ProviderConfig, system: string, specs: ToolSpec[]): number {
   const window = cfg.contextWindow ?? (cfg.local ? 32768 : 128000);
   const reserve = cfg.maxTokens ?? 4096;
-  return Math.max(2000, window - reserve - estimateTokens(system) - estimateTokens(JSON.stringify(specs)));
+  return Math.max(2000, window - reserve - budgetTokens(system) - budgetTokens(JSON.stringify(specs)));
 }
 
 function messageTokens(m: ChatMessage): number {
-  return estimateTokens(m.content) + (m.toolCalls ? estimateTokens(JSON.stringify(m.toolCalls)) : 0) + 4;
+  return budgetTokens(m.content) + (m.toolCalls ? budgetTokens(JSON.stringify(m.toolCalls)) : 0) + 4;
 }
 
 /**

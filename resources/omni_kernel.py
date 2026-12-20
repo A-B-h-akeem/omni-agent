@@ -71,8 +71,12 @@ def run(code):
                     result = _repr(value)
     except BaseException:  # noqa: BLE001 - report everything, including SystemExit
         etype, evalue, tb = sys.exc_info()
-        # Drop kernel frames from the traceback.
-        error = "".join(traceback.format_exception(etype, evalue, tb.tb_next if tb else None, limit=8))
+        if isinstance(evalue, SyntaxError):
+            # Show the user's faulty line, not the kernel's ast.parse frames.
+            error = "".join(traceback.format_exception_only(etype, evalue))
+        else:
+            # Drop kernel frames from the traceback.
+            error = "".join(traceback.format_exception(etype, evalue, tb.tb_next if tb else None, limit=8))
     try:
         figures = _save_figures()
     except Exception as e:  # noqa: BLE001

@@ -1,3 +1,4 @@
+import { quickChartSpec } from '../data/dataTools';
 import { loadTable } from '../data/table';
 import { checkAdCopy } from '../media/ads';
 import { encodeWav } from '../media/audio';
@@ -44,6 +45,16 @@ const MESSY = `order_id,date,region,product,units,unit_price,customer
 `;
 
 const calls = (ctx: GradeContext, name: string) => ctx.capture.calls.filter((c) => c.name === name);
+/** Successful chart calls from create_chart or quick_chart, all as { args: { spec, data_file } }. */
+const chartCalls = (ctx: GradeContext) =>
+  ctx.capture.calls
+    .filter((c) => c.ok && (c.name === 'create_chart' || c.name === 'quick_chart'))
+    .map((c) => {
+      if (c.name === 'create_chart') return c;
+      let spec: any = {};
+      try { spec = quickChartSpec(c.args); } catch { /* invalid args never rendered */ }
+      return { ...c, args: { ...c.args, spec } };
+    });
 const has = (text: string, ...needles: (string | RegExp)[]) => needles.some((n) => (typeof n === 'string' ? text.toLowerCase().includes(n.toLowerCase()) : n.test(text)));
 const numberIn = (text: string, value: number, tol = 0.005) =>
   (text.replace(/(\d),(\d{3})/g, '$1$2').match(/-?\d+(\.\d+)?/g) ?? []).some((m) => Math.abs(Number(m) - value) <= Math.abs(value) * tol + 1e-9);
@@ -367,7 +378,7 @@ con.commit()
     files: { 'data/monthly.csv': 'month,revenue\n2026-01,490\n2026-02,292.5\n2026-03,720\n2026-04,530\n' },
     prompt: 'Show how revenue changes over time using data/monthly.csv.',
     async grade(ctx) {
-      const ok = calls(ctx, 'create_chart').filter((c) => c.ok);
+      const ok = chartCalls(ctx);
       const spec = ok.at(-1)?.args?.spec ?? {};
       const marks = JSON.stringify(spec.mark ?? spec.layer?.map((l: any) => l.mark) ?? '');
       const enc = spec.encoding ?? spec.layer?.[0]?.encoding ?? {};
@@ -387,7 +398,7 @@ con.commit()
     files: { 'data/orders.csv': ORDERS },
     prompt: 'Make a bar chart of total units sold per product from data/orders.csv, sorted from highest to lowest.',
     async grade(ctx) {
-      const ok = calls(ctx, 'create_chart').filter((c) => c.ok);
+      const ok = chartCalls(ctx);
       const last = ok.at(-1);
       const spec = last?.args?.spec ?? {};
       const enc = spec.encoding ?? {};

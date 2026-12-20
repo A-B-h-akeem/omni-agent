@@ -36,7 +36,7 @@ export function createDataTools(host: DataToolHost): Tool[] {
   const load = (p: string) => loadTable(resolveInWorkspace(host, p));
   const tools: Tool[] = [profileData(host, load), transformData(host, load)];
   if (host.python) tools.push(runPython(host));
-  if (host.viz) tools.push(createChart(host, load), showTable(host, load), showDiagram(host));
+  if (host.viz) tools.push(quickChart(host, load), createChart(host, load), showTable(host, load), showDiagram(host));
   return tools;
 }
 
@@ -169,6 +169,87 @@ async function exportImage(host: DataToolHost, saveAs: string | undefined, image
   await fs.mkdir(path.dirname(abs), { recursive: true });
   await fs.writeFile(abs, data);
   return ` Saved to ${saveAs}.`;
+}
+
+export type QuickChartType = 'bar' | 'horizontal_bar' | 'line' | 'area' | 'scatter' | 'pie' | 'histogram' | 'heatmap';
+
+/** Build a correct Vega-Lite spec from a few flat arguments (much easier for small models than raw specs). */
+export function quickChartSpec(a: { chart_type: QuickChartType; x: string; y?: string; aggregate?: string; color?: string; sort?: 'ascending' | 'descending' | 'none'; title?: string }, sample?: Record<string, unknown>): any {
+  const agg = a.y ? (a.aggregate && a.aggregate !== 'none' ? (a.aggregate === 'avg' ? 'mean' : a.aggregate) : undefined) : 'count';
+  const looksTemporal = sample && typeof sample[a.x] === 'string' && /^\d{4}-\d{2}/.test(String(sample[a.x]));
+  const value = (field?: string) => (field ? { field, type: 'quantitative', ...(agg ? { aggregate: agg } : {}), title: agg && agg !== 'count' ? `${agg} of ${field}` : field } : { aggregate: 'count', type: 'quantitative', title: 'Count' });
+  const sortBy = (axis: 'x' | 'y') => (a.sort === 'descending' ? `-${axis}` : a.sort === 'ascending' ? axis : undefined);
+  const color = a.color ? { color: { field: a.color, type: 'nominal' } } : {};
+  const tooltip = { tooltip: [{ field: a.x }, ...(a.y ? [{ field: a.y, ...(agg ? { aggregate: agg } : {}) }] : [])].filter((t) => t.field) };
+  let spec: any;
+  switch (a.chart_type) {
+    case 'bar':
+      spec = { mark: 'bar', encoding: { x: { field: a.x, type: 'nominal', sort: sortBy('y') ?? null, axis: { labelAngle: -30 } }, y: value(a.y), ...color } };
+      break;
+    case 'horizontal_bar':
+      spec = { mark: 'bar', encoding: { y: { field: a.x, type: 'nominal', sort: sortBy('x') ?? null }, x: value(a.y), ...color } };
+      break;
+    case 'line':
+    case 'area':
+      spec = { mark: { type: a.chart_type, point: a.chart_type === 'line' }, encoding: { x: { field: a.x, type: looksTemporal ? 'temporal' : 'ordinal' }, y: value(a.y), ...color } };
+      break;
+    case 'scatter':
+      if (!a.y) throw new Error('scatter needs "y"');
+      spec = { mark: { type: 'point', filled: true }, encoding: { x: { field: a.x, type: 'quantitative' }, y: { field: a.y, type: 'quantitative' }, ...color } };
+      break;
+    case 'pie':
+      spec = { mark: { type: 'arc', innerRadius: 40 }, encoding: { theta: value(a.y), color: { field: a.x, type: 'nominal' } } };
+      break;
+    case 'histogram':
+      spec = { mark: 'bar', encoding: { x: { field: a.x, type: 'quantitative', bin: { maxbins: 20 } }, y: { aggregate: 'count', type: 'quantitative', title: 'Count' }, ...color } };
+      break;
+    case 'heatmap':
+      if (!a.y || !a.color) throw new Error('heatmap needs "x", "y" (both categories) and "color" (the numeric value)');
+      spec = { mark: 'rect', encoding: { x: { field: a.x, type: 'nominal' }, y: { field: a.y, type: 'nominal' }, color: { field: a.color, type: 'quantitative', aggregate: agg === 'count' ? 'sum' : agg ?? 'sum' } } };
+      break;
+    default:
+      throw new Error(`chart_type must be one of: bar, horizontal_bar, line, area, scatter, pie, histogram, heatmap`);
+  }
+  Object.assign(spec.encoding, a.chart_type === 'heatmap' ? {} : tooltip);
+  if (a.title) spec.title = a.title;
+  return spec;
+}
+
+function quickChart(host: DataToolHost, load: (p: string) => Promise<Table>): Tool {
+  return {
+    spec: {
+      name: 'quick_chart',
+      description: 'Make a standard chart from a data file with a few simple arguments — the easiest and most reliable way to chart. Use create_chart only for custom Vega-Lite designs. Examples: total sales per region → {"chart_type":"bar","x":"region","y":"sales","aggregate":"sum","sort":"descending"}; trend → {"chart_type":"line","x":"month","y":"revenue"}; distribution → {"chart_type":"histogram","x":"price"}; share → {"chart_type":"pie","x":"category","y":"amount","aggregate":"sum"}.',
+      parameters: {
+        type: 'object',
+        properties: {
+          data_file: { type: 'string', description: 'CSV/JSON file in the workspace' },
+          chart_type: { type: 'string', enum: ['bar', 'horizontal_bar', 'line', 'area', 'scatter', 'pie', 'histogram', 'heatmap'] },
+          x: { type: 'string', description: 'Column for categories / x axis' },
+          y: { type: 'string', description: 'Numeric column (omit to count rows)' },
+          aggregate: { type: 'string', enum: ['sum', 'mean', 'median', 'min', 'max', 'count', 'none'], description: 'How to combine rows per x value (default: none)' },
+          color: { type: 'string', description: 'Optional column to split by colour (heatmap: the numeric value)' },
+          sort: { type: 'string', enum: ['descending', 'ascending', 'none'] },
+          title: { type: 'string' },
+          save_as: { type: 'string', description: 'Optional export path (.png/.svg/.json)' },
+        },
+        required: ['data_file', 'chart_type', 'x'],
+      },
+    },
+    async run(args, ctx) {
+      const t = await load(String(args.data_file));
+      const missing = [args.x, args.y, args.color].filter((c) => c && !t.columns.includes(c));
+      if (missing.length) {
+        const hint = missing.map((m) => {
+          const close = t.columns.find((c) => c.toLowerCase().replace(/[\s_]/g, '') === String(m).toLowerCase().replace(/[\s_]/g, ''));
+          return close ? `"${m}" (did you mean "${close}"?)` : `"${m}"`;
+        });
+        throw new Error(`Unknown column(s) ${hint.join(', ')}. Columns: ${t.columns.join(', ')}`);
+      }
+      const spec = quickChartSpec(args, t.rows[0]);
+      return createChart(host, load).run({ title: args.title ?? `${args.chart_type} of ${args.y ?? 'count'} by ${args.x}`, spec, data_file: args.data_file, save_as: args.save_as }, ctx);
+    },
+  };
 }
 
 function createChart(host: DataToolHost, load: (p: string) => Promise<Table>): Tool {

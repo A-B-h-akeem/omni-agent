@@ -348,7 +348,7 @@ function mediaHost(root: string, renders: MediaRender[], approvals: any[] = []) 
     root,
     isAutoApproved: () => false,
     approve: async (r) => { approvals.push(r); return true; },
-    engine: async (cap) => (cap === 'image-to-3d' ? undefined : (engine as unknown as MediaEngine)),
+    engine: async (cap, id) => (cap === 'image-to-3d' || (id && id !== 'fake') ? undefined : (engine as unknown as MediaEngine)),
     engineSummary: () => 'fake [image, tts, voice-clone]',
     renderMedia: async (req) => {
       renders.push(req);
@@ -456,6 +456,18 @@ test('ads tools: carousel with brand + generated image, video with voiceover', a
   assert.equal(c3.ok, true, c3.output);
   assert.match(c3.output, /Created 2 slides[\s\S]*No image engine is configured, so slides with image_prompt were made without a photo/);
   assert.match(await fs.readFile(path.join(root, 'media', 'ads', 'no-photos', 'slide_01.svg'), 'utf8'), /Roasted weekly Shipped fast/);
+  // Real qwen3.5:4b slip: an invented engine name with no image engine at all → still works, with a note.
+  const c4 = await reg3.execute('create_carousel', JSON.stringify({ title: 'Invented Engine', engine: 'dall-e-3', slides: [{ headline: 'Hi', image_prompt: 'coffee' }] }), {});
+  assert.equal(c4.ok, true, c4.output);
+  assert.match(c4.output, /No image engine named "dall-e-3" is configured, so slides/);
+  // Real qwen3.5:4b slip: the speech engine passed as the image engine (host throws "cannot do image").
+  noImg.host.engine = async (cap, id) => { if (id === 'espeak') throw new Error('Engine "espeak" cannot do image; it supports tts.'); return undefined; };
+  const c6 = await reg3.execute('create_carousel', JSON.stringify({ title: 'Speech Engine', engine: 'espeak', slides: [{ headline: 'Hi', image_prompt: 'coffee' }] }), {});
+  assert.equal(c6.ok, true, c6.output);
+  // …but when real image engines exist, an unknown name is an error that lists them.
+  const c5 = await reg.execute('create_carousel', JSON.stringify({ title: 'Wrong Engine', engine: 'dall-e-3', slides: [{ headline: 'Hi', image_prompt: 'coffee' }] }), {});
+  assert.equal(c5.ok, false);
+  assert.match(c5.output, /No image engine named "dall-e-3"[\s\S]*Configured:/);
 
   const copy = await reg.execute('check_ad_copy', JSON.stringify({ platform: 'x', fields: { text: 'Big summer sale!' } }), {});
   assert.match(copy.output, /X \(Twitter\) post: 0 failing/);

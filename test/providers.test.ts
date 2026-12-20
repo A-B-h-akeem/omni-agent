@@ -159,3 +159,17 @@ test('Ollama native: sends num_ctx, streams NDJSON text/thinking/tool calls, rep
     await srv.close();
   }
 });
+
+test('Ollama: reports how much of a loaded model is on the GPU (/api/ps)', async () => {
+  const srv = await startServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ models: [{ name: 'granite3.3:8b', model: 'granite3.3:8b', size: 8_000_000_000, size_vram: 6_240_000_000, context_length: 16384 }] }));
+  });
+  try {
+    const p = new OllamaProvider({ id: 'o', kind: 'ollama', baseUrl: srv.url, model: 'granite3.3:8b' });
+    assert.deepEqual(await p.loadInfo(), { sizeBytes: 8_000_000_000, vramBytes: 6_240_000_000, gpuPercent: 78, contextLength: 16384 });
+    assert.equal(await new OllamaProvider({ id: 'o', kind: 'ollama', baseUrl: srv.url, model: 'not-loaded' }).loadInfo(), undefined);
+  } finally {
+    await srv.close();
+  }
+});

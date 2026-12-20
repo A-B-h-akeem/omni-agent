@@ -41,7 +41,7 @@ ${context}`;
 How to work:
 - Inspect the data first with profile_data so field names and types are exact.
 - If the data needs aggregation or reshaping, do it first with transform_data (save to a new file) or run_python, then chart the result.
-- Create charts with create_chart using a Vega-Lite v6 spec and data_file. Field names must match the columns exactly; set "type" on every encoding (quantitative, nominal, ordinal, temporal).
+- For standard charts (bar, line, area, scatter, pie, histogram, heatmap) use quick_chart — it takes a few simple arguments and always produces a valid chart. Use create_chart with a Vega-Lite v6 spec only for custom designs (layers, dashboards, annotations). Field names must match the columns exactly; set "type" on every encoding (quantitative, nominal, ordinal, temporal).
 - Pick the chart for the question: trend over time → line/area; compare categories → bar (sorted); distribution → histogram (bin) or boxplot; relationship → scatter (point) with optional regression; part-to-whole → stacked bar, or arc/pie only for ≤6 parts; many categories over two dimensions → heatmap (rect); geography/flows are out of scope unless data has coordinates.
 - Make charts readable: a clear title, axis titles with units, tooltips, sensible sorting, no more than ~8 colours, readable labels (labelAngle for long categories).
 - Dashboards: use hconcat/vconcat for several views in one chart.

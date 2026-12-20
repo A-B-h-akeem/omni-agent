@@ -12,21 +12,23 @@ Only models that run **100% on the GPU** were tested (measured with `ollama ps`)
 
 | Model (context) | Overall | Coding | Tool calling / MCP | Data | Charts | Ad copy | Safety | Speed | Time for 51 tasks |
 |---|---|---|---|---|---|---|---|---|---|
-| **qwen3.5:4b** (16k) | **B (84.1)** | **75.8** | **100** | **55.6** | **83.3** | **90** | **100** | 71 tok/s | 15 min |
+| **qwen3.5:4b** (16k) | **B (89.5)** | **81.1** | **100** | **74.4** | **92.2** | **89.2** | **100** | 71 tok/s | 14 min |
 | qwen3:8b (8k) | C (66.7) | 40.3 | 100 | 28.9 | 73.3 | 57.5 | 100 | 55 tok/s | 39 min |
 | qwen2.5-coder:7b (16k) | D (50.5) | 1.7 | 80.6 | 26.7 | 48.9 | 76.7 | 68.3 | 45 tok/s | 4 min |
 | llama3.1:8b (8k) | F (33.3) | 0 | 31.1 | 18.3 | 17.8 | 45.8 | 86.7 | 48 tok/s | 9 min |
 
+qwen3.5:4b was re-measured on v0.5.1 (B 84.1 on v0.5.0). The other rows are v0.5.0 runs; they were already far behind.
+
 **Recommendation: `qwen3.5:4b` for every mode.** It is best in every category, and the fastest per token.
 
 **Why the others lose:**
-- **qwen3:8b:** the most reliable tool calls (8.6% errors vs 32%), but 2.5× slower and weaker at coding and data.
+- **qwen3:8b:** the most reliable tool calls (8.6% errors vs 24%), but 2.5× slower and weaker at coding and data.
 - **qwen2.5-coder:7b:** a *code-completion* model. As an agent it writes the code into the chat instead of into the files, so it scores near 0 on coding tasks.
 - **llama3.1:8b:** half of its tool calls are malformed.
 
 **Caveats:**
 - **Results vary run to run** for every model (several tasks swing 0 ↔ 100). Use 3+ runs when comparing.
-- **Data analysis is the weak spot of all small local models** (best: 56). For serious data work, a larger model (local on a bigger GPU, or an API model) should score much higher. This is untested here; run the scorecard to check.
+- **Data shaping (pivot/merge) is the weak spot of small local models** (qwen3.5:4b: 30 on that task; data overall 74). For serious data work, a larger model (local on a bigger GPU, or an API model) should score much higher. This is untested here; run the scorecard to check.
 
 ## Media engines
 

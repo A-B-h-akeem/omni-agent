@@ -338,3 +338,74 @@ test('chart: "count" over pre-aggregated data (every bar = 1) is refused with a 
   const ok = await prepareChart({ data: { url: 'sales_messy.csv' }, mark: 'bar', encoding: { x: { aggregate: 'count', type: 'quantitative' }, y: { field: 'product', type: 'nominal' } } }, { loadData: loadFix });
   assert.equal(ok.rows, 11);
 });
+
+test('chart: single objects where lists are expected (real qwen3.5:4b slips) no longer crash', async () => {
+  const load = async () => ({ columns: ['product', 'units'], rows: [{ product: 'a', units: 1 }, { product: 'b', units: 2 }, { product: 'a', units: 3 }] });
+  const enc = { x: { field: 'product', type: 'nominal' }, y: { field: 't', type: 'quantitative' } };
+  const a = await prepareChart({ mark: 'bar', transform: { aggregate: [{ op: 'sum', field: 'units', as: 't' }], groupby: ['product'] }, encoding: enc }, { dataFile: 'x.csv', loadData: load });
+  assert.ok(Array.isArray(a.spec.transform));
+  const b = await prepareChart({ mark: 'bar', transform: [{ aggregate: { op: 'sum', field: 'units', as: 't' }, groupby: 'product' }], encoding: enc }, { dataFile: 'x.csv', loadData: load });
+  assert.ok(Array.isArray(b.spec.transform[0].aggregate) && Array.isArray(b.spec.transform[0].groupby));
+  const c = await prepareChart({ layer: { mark: 'bar', encoding: { x: { field: 'product', type: 'nominal' }, y: { field: 'units', type: 'quantitative' } } } }, { dataFile: 'x.csv', loadData: load });
+  assert.equal(c.markSummary, 'bar');
+});
+
+test('pipeline: key-style steps work; a step without an op gets a clear error', async () => {
+  const { runPipeline } = await import('../src/core/data/transform.js');
+  const t = await loadFix('sales_messy.csv');
+  const r = await runPipeline(t, [{ dedupe: {} }, { group_by: { by: ['product'], aggs: [{ column: 'order_id', fn: 'count', as: 'n' }] } }] as any, loadFix);
+  assert.deepEqual(r.table.columns, ['product', 'n']);
+  await assert.rejects(runPipeline(t, [{ foo: 1, bar: 2 }] as any, loadFix), /each step needs an "op".*Got keys: foo, bar/s);
+});
+
+test('chart errors explain what is wrong instead of echoing the spec; "all" columns; Python syntax errors are concise', async () => {
+  await assert.rejects(
+    prepareChart({ data: { values: [{ a: 1 }] }, config: { bar: { mark: 'bar' } }, encoding: { x: { field: 'a', type: 'quantitative' } } }, { loadData: loadFix }),
+    (e: Error) => /no "mark"/.test(e.message) && /belong at the top level/.test(e.message) && !e.message.includes('$schema'),
+  );
+  const { runPipeline } = await import('../src/core/data/transform.js');
+  const r = await runPipeline(await loadFix('sales_messy.csv'), [{ op: 'dedupe', columns: 'all' }], loadFix);
+  assert.equal(r.table.rows.length, 10);
+});
+
+test('python kernel: syntax errors show the faulty line, not kernel internals', { skip: !hasPython && 'python not installed' }, async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'omni-py-'));
+  const k = newKernel(dir, path.join(dir, 'figs'));
+  const r = await k.run('x = (1, 2\nprint(x)');
+  assert.equal(r.ok, false);
+  assert.match(r.error!, /SyntaxError/);
+  assert.doesNotMatch(r.error!, /ast\.py|omni_kernel/);
+});
+
+test('quick_chart builds valid, correct charts from flat arguments', async () => {
+  const { quickChartSpec } = await import('../src/core/data/dataTools.js');
+  const load = async () => (await loadFix('sales_messy.csv'));
+  for (const [args, mark] of [
+    [{ chart_type: 'bar', x: 'region', y: 'units', aggregate: 'sum', sort: 'descending' }, 'bar'],
+    [{ chart_type: 'horizontal_bar', x: 'product', y: 'units', aggregate: 'mean' }, 'bar'],
+    [{ chart_type: 'line', x: 'date', y: 'units' }, 'line'],
+    [{ chart_type: 'scatter', x: 'units', y: 'unit_price', color: 'region' }, 'point'],
+    [{ chart_type: 'pie', x: 'product', y: 'units', aggregate: 'sum' }, 'arc'],
+    [{ chart_type: 'histogram', x: 'unit_price' }, 'bar'],
+    [{ chart_type: 'heatmap', x: 'region', y: 'product', color: 'units' }, 'rect'],
+    [{ chart_type: 'bar', x: 'region' }, 'bar'],
+  ] as const) {
+    const t = await load();
+    const c = await prepareChart(quickChartSpec(args as any, t.rows[0]), { dataFile: 'sales_messy.csv', loadData: loadFix });
+    assert.equal(c.markSummary, mark, JSON.stringify(args));
+  }
+  const bar = quickChartSpec({ chart_type: 'bar', x: 'region', y: 'units', aggregate: 'sum', sort: 'descending' });
+  assert.equal(bar.encoding.x.sort, '-y');
+  assert.equal(bar.encoding.y.aggregate, 'sum');
+  assert.equal(quickChartSpec({ chart_type: 'line', x: 'date', y: 'units' }, { date: '2026-01-05' }).encoding.x.type, 'temporal');
+  assert.throws(() => quickChartSpec({ chart_type: 'heatmap', x: 'a' } as any), /heatmap needs/);
+
+  const root = await dataWorkspace();
+  const renders: RenderRequest[] = [];
+  const reg = new ToolRegistry(createDataTools(fakeHost(root, renders)));
+  const ok = await reg.execute('quick_chart', JSON.stringify({ data_file: 'data/sales.csv', chart_type: 'bar', x: 'product', y: 'units', aggregate: 'sum', sort: 'descending' }), {});
+  assert.equal(ok.ok, true, ok.output);
+  assert.match(ok.output, /Rendered "bar of units by product"/);
+  const typo = await reg.execute('quick_chart', JSON.stringify({ data_file: 'data/sales.csv', chart_type: 'bar', x: 'Product' }), {});
+  assert.match(typo.output, /Unknown column\(s\) "Product" \(did you mean "product"\?\)/);
+});

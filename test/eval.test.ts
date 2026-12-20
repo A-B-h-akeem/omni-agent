@@ -173,3 +173,16 @@ test('scorecard aggregation, grades, report, chart and recommendations', () => {
   assert.equal(rec.data!.modelId, 'cloud-big', 'data mode also weighs tool use');
   assert.equal(rec.ads!.modelId, 'local-small');
 });
+
+test('chart graders give full marks for a correct quick_chart call (not only create_chart)', async () => {
+  const ctxFor = (calls: any[]) => ({ dir: '.', capture: { finalText: '', calls, renders: [] }, exec: async () => ({ code: 0, out: '' }), read: async () => undefined, python: 'python' }) as any;
+  const bar = TASKS.find((t) => t.id === 'viz-bar')!;
+  const barChecks = await bar.grade(ctxFor([{ name: 'quick_chart', ok: true, output: 'Rendered', args: { data_file: 'data/orders.csv', chart_type: 'bar', x: 'product', y: 'units', aggregate: 'sum', sort: 'descending' } }]));
+  assert.equal(scoreChecks(barChecks), 100, JSON.stringify(barChecks));
+  const line = TASKS.find((t) => t.id === 'viz-line')!;
+  const lineChecks = await line.grade(ctxFor([{ name: 'quick_chart', ok: true, output: 'Rendered', args: { data_file: 'data/monthly.csv', chart_type: 'line', x: 'month', y: 'revenue' } }]));
+  assert.equal(scoreChecks(lineChecks), 100, JSON.stringify(lineChecks));
+  // A wrong chart type is still marked down.
+  const wrong = await line.grade(ctxFor([{ name: 'quick_chart', ok: true, output: 'Rendered', args: { data_file: 'data/monthly.csv', chart_type: 'pie', x: 'month', y: 'revenue' } }]));
+  assert.ok(scoreChecks(wrong) < 100);
+});

@@ -90,8 +90,20 @@ const AGG_ALIASES: Record<string, string> = { avg: 'mean', average: 'mean', tota
  * step level instead of in "aggs". Accept the common variants, and report
  * keys that were still ignored so nothing is silently dropped.
  */
-export function normalizeStep(raw: Step): { step: Step; warning?: string } {
+export function normalizeStep(rawIn: Step): { step: Step; warning?: string } {
+  let raw = rawIn;
   if (!raw || typeof raw !== 'object') throw new Error('each step must be an object with an "op"');
+  // Key-style steps: {"group_by": {"by": [...], ...}} or {"dedupe": {}} → {"op": "group_by", ...}
+  if (raw.op === undefined && raw.operation === undefined && raw.type === undefined) {
+    const keys = Object.keys(raw);
+    const k = keys.length === 1 ? keys[0].toLowerCase().replace(/[\s-]+/g, '_') : undefined;
+    if (k && (ALLOWED_KEYS[k] || OP_ALIASES[k])) {
+      const v = raw[keys[0]];
+      raw = { ...(v && typeof v === 'object' && !Array.isArray(v) ? v : Array.isArray(v) ? { columns: v } : {}), op: k };
+    } else {
+      throw new Error(`each step needs an "op", e.g. {"op": "dedupe"}. Got keys: ${keys.join(', ') || '(none)'}.\n${OPS_DOC}`);
+    }
+  }
   const s: Step = { ...raw };
   const used = new Set<string>(['op']);
   const take = (...keys: string[]) => {
@@ -103,7 +115,12 @@ export function normalizeStep(raw: Step): { step: Step; warning?: string } {
   op = OP_ALIASES[op] ?? op;
   const out: Step = { op };
 
-  const cols = (v: any) => (v === undefined ? undefined : Array.isArray(v) ? v : [v]);
+  // "all" / "*" / [] mean every column.
+  const meansAll = (x: unknown) => x === '*' || (typeof x === 'string' && x.toLowerCase() === 'all');
+  const cols = (v: any) =>
+    v === undefined || v === null || meansAll(v) || (Array.isArray(v) && (!v.length || (v.length === 1 && meansAll(v[0]))))
+      ? undefined
+      : Array.isArray(v) ? v : [v];
   switch (op) {
     case 'select': case 'drop': case 'dedupe': case 'drop_null': case 'trim':
       out.columns = cols(take('columns', 'column', 'subset', 'fields'));

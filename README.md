@@ -36,7 +36,7 @@ For images, speech, voice cloning or AI 3D, add a **media engine** with *Omni Ag
 
 | Use | Recommended | Measured grade |
 |---|---|---|
-| Agent / chat (all modes) | `qwen3.5:4b` via Ollama | B (84.1); best of 4 local models that fit an 8 GB GPU |
+| Agent / chat (all modes) | `qwen3.5:4b` via Ollama | B (89.5); best of 4 local models that fit an 8 GB GPU |
 | Speech / voiceovers | Kokoro 82M | A (95.3) |
 | Voice cloning | Chatterbox (MIT) | A (93.7) |
 | Images | SD-Turbo (fast) / SDXL-Turbo (quality) | B (89.5) / B (89.0) |

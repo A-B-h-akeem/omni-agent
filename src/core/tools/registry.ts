@@ -2,6 +2,8 @@ import { ToolSpec } from '../types';
 
 export interface ToolContext {
   signal?: AbortSignal;
+  /** Cap on tool output length (scaled to the model's context window by the agent). */
+  maxOutputChars?: number;
 }
 
 export interface Tool {
@@ -47,9 +49,11 @@ export class ToolRegistry {
       return { ok: false, output: `Error: arguments are not valid JSON: ${argsJson.slice(0, 300)}` };
     }
     try {
-      return { ok: true, output: truncateMiddle(await tool.run(args ?? {}, ctx), MAX_TOOL_OUTPUT) };
+      return { ok: true, output: truncateMiddle(await tool.run(args ?? {}, ctx), ctx.maxOutputChars ?? MAX_TOOL_OUTPUT) };
     } catch (err) {
-      return { ok: false, output: `Error: ${(err as Error)?.message ?? String(err)}` };
+      const e = err as NodeJS.ErrnoException;
+      if (e?.code === 'ENOENT') return { ok: false, output: `Error: not found: ${e.path ?? 'that path'} — it does not exist (yet). Use list_files to see what exists.` };
+      return { ok: false, output: `Error: ${e?.message ?? String(err)}` };
     }
   }
 }

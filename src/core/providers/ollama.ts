@@ -39,6 +39,14 @@ export class OllamaProvider implements LLMProvider {
     return (j?.models ?? []).map((m: any) => m.name ?? m.model).filter(Boolean).sort();
   }
 
+  /** How much of the loaded model sits in GPU memory (from /api/ps); undefined if not loaded. */
+  async loadInfo(signal?: AbortSignal): Promise<{ sizeBytes: number; vramBytes: number; gpuPercent: number; contextLength?: number } | undefined> {
+    const j = await getJson(joinUrl(this.base(), 'api/ps'), this.headers(), signal);
+    const m = (j?.models ?? []).find((x: any) => x.name === this.cfg.model || x.model === this.cfg.model);
+    if (!m || !m.size) return undefined;
+    return { sizeBytes: m.size, vramBytes: m.size_vram ?? 0, gpuPercent: Math.round(((m.size_vram ?? 0) / m.size) * 100), contextLength: m.context_length };
+  }
+
   async chat(req: ChatRequest, onEvent?: (e: StreamEvent) => void): Promise<ChatResult> {
     const options: Record<string, unknown> = { num_ctx: this.cfg.contextWindow ?? OLLAMA_DEFAULT_CONTEXT };
     const temperature = req.temperature ?? this.cfg.temperature;
@@ -56,7 +64,15 @@ export class OllamaProvider implements LLMProvider {
       body.tools = req.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }));
     }
 
-    const res = await postJson(joinUrl(this.base(), 'api/chat'), this.headers(), body, req.signal, { retries: this.cfg.maxRetries });
+    let res: Response;
+    try {
+      res = await postJson(joinUrl(this.base(), 'api/chat'), this.headers(), body, req.signal, { retries: this.cfg.maxRetries });
+    } catch (err) {
+      if (err instanceof ProviderError && err.status === 404 && /not found/i.test(err.message)) {
+        throw new ProviderError(`${err.message}. Download it with: ollama pull ${this.cfg.model}`, 404, err.body);
+      }
+      throw err;
+    }
     if (!res.body) throw new ProviderError('Empty response body');
 
     let content = '';

@@ -73,6 +73,9 @@ export function resolveInWorkspace(host: ToolHost, p: string | undefined): strin
   if (!host.root) throw new Error('No folder is open in VS Code. Open a folder first.');
   const raw = p && p.trim() ? p.trim() : '.';
   if (raw.includes('\0')) throw new Error('Invalid path.');
+  // Characters Windows forbids in file names would otherwise surface as a misleading "not found".
+  const bad = process.platform === 'win32' ? /[<>"|?*]|:(?<!^[A-Za-z]:)/.exec(raw.replace(/^[A-Za-z]:/, '')) : null;
+  if (bad) throw new Error(`Invalid character "${bad[0]}" in path "${p}" — file names cannot contain < > : " | ? *`);
   const abs = path.resolve(host.root, raw);
   const outside = () => new Error(`Path "${p}" is outside the workspace; only files inside ${host.root} are allowed.`);
   if (!isInside(host.root, abs)) throw outside();

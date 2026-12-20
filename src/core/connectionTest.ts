@@ -10,6 +10,9 @@ export interface ConnectionReport {
   nativeToolCalls?: boolean;
   toolCallDetail?: string;
   recommendedToolMode?: ToolMode;
+  /** Local servers that report it (Ollama): share of the model in GPU memory. */
+  gpuPercent?: number;
+  modelSizeGB?: number;
   error?: string;
 }
 
@@ -85,5 +88,13 @@ export async function testConnection(provider: LLMProvider, signal?: AbortSignal
     report.toolCallDetail = `server rejected tools: ${((err as Error)?.message ?? '').slice(0, 200)}`;
   }
   report.recommendedToolMode = report.nativeToolCalls ? 'native' : 'prompt';
+  const withLoad = provider as LLMProvider & { loadInfo?(s?: AbortSignal): Promise<{ sizeBytes: number; gpuPercent: number } | undefined> };
+  if (withLoad.loadInfo) {
+    const info = await withLoad.loadInfo(signal).catch(() => undefined);
+    if (info) {
+      report.gpuPercent = info.gpuPercent;
+      report.modelSizeGB = Math.round((info.sizeBytes / 1e9) * 10) / 10;
+    }
+  }
   return report;
 }

@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.5.1 — Fixes from real local-model trials
+Found by running a real local model (qwen3.5:4b via Ollama) through the packaged extension in every mode.
+- **New `quick_chart` tool:** standard charts (bar, line, area, scatter, pie, histogram, heatmap) from a few simple arguments. Small models no longer have to write Vega-Lite by hand; the bar-chart task went from 67 to 96.
+- **Agent:**
+  - an empty model reply mid-task now gets a "continue" nudge instead of silently ending the task
+  - tool output is capped relative to the model's context window
+  - token budgeting is more conservative for code/CSV/JSON (no more cut-off replies)
+- **More forgiving tools** (common model slips that used to fail):
+  - chart specs with single objects where lists belong
+  - pipeline steps written as `{"group_by": {...}}`
+  - `"all"` as a column list
+  - invented or wrong engine names in carousels/videos when no image engine is set up
+- **Clearer errors:**
+  - Vega-Lite errors say what is wrong instead of echoing the spec
+  - Python syntax errors show the faulty line
+  - missing files say "not found"
+  - Windows-invalid file names are reported as such
+  - an unknown Ollama model suggests `ollama pull`
+- **Test Model** shows how much of an Ollama model fits on the GPU and warns when it spills to the CPU.
+- **Testing:**
+  - `npm run test:vsix` runs the VS Code tests against the packaged `.vsix`
+  - `node test/vscode/runSmoke.js --real <ollama-model>` runs a real-model trial in every mode
+  - tests for paths with spaces and non-English characters
+
 ## 0.5.0 — Production hardening (preview)
 - **Security:** Restricted Mode (untrusted folders) is read-only and starts no MCP servers. Model endpoints, engines, auto-approve and the Python path can no longer come from a repository's settings. Symlink/junction-safe file access.
 - **Reliability:**

@@ -98,7 +98,17 @@ export async function prepareChart(
   try {
     vl.compile(spec, { logger });
   } catch (e) {
-    throw new Error(`Invalid Vega-Lite spec: ${(e as Error).message}`);
+    // Vega-Lite's "Invalid specification {…}" just echoes the spec back; say what is actually wrong.
+    const msg = (e as Error).message;
+    if (/^Invalid specification/.test(msg)) {
+      const views = ['mark', 'layer', 'hconcat', 'vconcat', 'concat', 'facet', 'repeat'].filter((k) => spec[k] !== undefined);
+      const hint = views.length
+        ? `check "${views.join('", "')}" — e.g. "mark" must be a string like "bar" or an object like {"type": "bar"}`
+        : 'it has no "mark" (or "layer"/"hconcat"/"vconcat"). Add e.g. "mark": "bar" at the top level of the spec';
+      const misplaced = spec.config && JSON.stringify(spec.config).match(/"(mark|encoding|field)"/) ? ' Note: "mark"/"encoding" belong at the top level, not inside "config".' : '';
+      throw new Error(`Invalid Vega-Lite spec: ${hint}.${misplaced}`);
+    }
+    throw new Error(`Invalid Vega-Lite spec: ${msg.slice(0, 400)}`);
   }
   if (logged.length) throw new Error(`Invalid Vega-Lite spec: ${logged.join('; ')}`);
   // Vega-Lite "drops" bad encodings with only a warning, producing an empty or misleading chart.
@@ -119,6 +129,20 @@ const CHANNELS = new Set(['x', 'y', 'x2', 'y2', 'color', 'fill', 'stroke', 'opac
 /** Fix common near-miss spec shapes from models (encoding as a list, axis.label instead of axis.title…). */
 export function normalizeSpec(node: any, notes: string[]): void {
   if (!node || typeof node !== 'object') return;
+  // Single objects where Vega-Lite expects lists (a common model slip; previously crashed).
+  const asList = (v: unknown) => (v === undefined || v === null || Array.isArray(v) ? v : [v]);
+  for (const k of ['transform', 'layer', 'hconcat', 'vconcat', 'concat']) {
+    if (node[k] !== undefined && !Array.isArray(node[k])) {
+      node[k] = asList(node[k]);
+      notes.push(`"${k}" was a single object; wrapped it in a list.`);
+    }
+  }
+  for (const t of node.transform ?? []) {
+    if (!t || typeof t !== 'object') continue;
+    for (const k of ['aggregate', 'window', 'joinaggregate', 'groupby', 'fold', 'sort']) {
+      if (t[k] !== undefined && !Array.isArray(t[k]) && !(k === 'aggregate' && typeof t[k] === 'string')) t[k] = asList(t[k]);
+    }
+  }
   if (Array.isArray(node.encoding)) {
     const enc: Record<string, any> = {};
     for (const e of node.encoding) {

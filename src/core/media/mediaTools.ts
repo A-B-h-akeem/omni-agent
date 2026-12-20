@@ -95,6 +95,21 @@ export function fromDataUri(uri: string): Buffer {
   return Buffer.from(i >= 0 ? uri.slice(i + 8) : uri.slice(uri.indexOf(',') + 1), 'base64');
 }
 
+/**
+ * Image engine for image_prompt slides/scenes. A wrong engine name (invented, or a speech engine) is an error
+ * only when real image engines exist, so the model can pick one; with none at all, callers carry on without photos.
+ */
+async function optionalImageEngine(host: MediaHost, id?: string): Promise<MediaEngine | undefined> {
+  try {
+    const e = await host.engine('image', id);
+    if (e || !id) return e;
+  } catch (err) {
+    if (!id) throw err;
+  }
+  if (await host.engine('image').catch(() => undefined)) return needEngine(host, 'image', id);
+  return undefined;
+}
+
 async function needEngine(host: MediaHost, cap: Capability, id?: string): Promise<MediaEngine> {
   const e = await host.engine(cap, id);
   if (!e) {
@@ -163,7 +178,10 @@ function generateImage(host: MediaHost): Tool {
       },
     },
     async run(args, ctx) {
-      const engine = await needEngine(host, 'image', args.engine);
+      // Small models often stop after this error; tell them the ad tools still work without photos.
+      const engine = await needEngine(host, 'image', args.engine).catch((e: Error) => {
+        throw new Error(`${e.message}\nYou can still finish the task: create_carousel and create_video work without an image engine (they use brand-colour backgrounds) — call them now without image_prompt.`);
+      });
       const size = resolveFormat(args.platform, args.format);
       await approveMedia(host, engine, 'Generate image', `${size.width}×${size.height}\n${String(args.prompt).slice(0, 600)}`);
       const res = await engine.generateImage({ prompt: String(args.prompt), negativePrompt: args.negative_prompt, width: size.width, height: size.height }, ctx.signal);
@@ -404,10 +422,9 @@ async function prepareSlides(host: MediaHost, slides: SlideArg[], size: { width:
   const notes: string[] = [];
   // Without an image engine, image_prompt slides are still made (brand background, no photo).
   const wantsImages = slides.some((s) => !s.image && s.image_prompt);
-  const engine = wantsImages ? await host.engine('image', engineId) : undefined;
+  const engine = wantsImages ? await optionalImageEngine(host, engineId) : undefined;
   if (wantsImages && !engine) {
-    if (engineId) await needEngine(host, 'image', engineId); // explicit engine that does not exist → error
-    notes.push('No image engine is configured, so slides with image_prompt were made without a photo (brand background). Add one with "Omni Agent: Add Media Engine" (local: Stable Diffusion WebUI; API: OpenAI Images, Stability) or pass existing image files.');
+    notes.push(`No image engine${engineId ? ` named "${engineId}"` : ''} is configured, so slides with image_prompt were made without a photo (brand background). Add one with "Omni Agent: Add Media Engine" (local: Stable Diffusion WebUI; API: OpenAI Images, Stability) or pass existing image files.`);
   }
   for (let i = 0; i < slides.length; i++) {
     const s = slides[i];
@@ -469,7 +486,7 @@ function createCarousel(host: MediaHost): Tool {
           format: { type: 'string', description: 'square | portrait | story | landscape | "W:H"' },
           brand: BRAND_SCHEMA,
           slides: { type: 'array', items: SLIDE_SCHEMA },
-          engine: { type: 'string', description: 'Image engine for image_prompt slides' },
+          engine: { type: 'string', description: 'Optional IMAGE engine id for image_prompt slides (omit to use the default; not a voice engine)' },
           save_dir: { type: 'string', description: 'Default media/ads/<title>' },
         },
         required: ['title', 'slides'],
@@ -483,7 +500,7 @@ function createCarousel(host: MediaHost): Tool {
       const warnings: string[] = [];
       if (limits && (slides.length < limits.min || slides.length > limits.max)) warnings.push(`${PLATFORMS[args.platform].label} carousels need ${limits.min}–${limits.max} slides (got ${slides.length}).`);
       const toGenerate = slides.filter((s) => !s.image && s.image_prompt).length;
-      const engine = toGenerate ? await host.engine('image', args.engine) : undefined;
+      const engine = toGenerate ? await optionalImageEngine(host, args.engine) : undefined;
       await approveMedia(host, engine, `Create carousel "${args.title}"`, `${slides.length} slides, ${size.width}×${size.height}${toGenerate ? `, ${toGenerate} images to generate` : ''}`);
 
       const { inputs, generated, notes: slideNotes } = await prepareSlides(host, slides, size, args.engine, ctx.signal);
@@ -526,7 +543,7 @@ function createVideo(host: MediaHost): Tool {
           voiceover_text: { type: 'string' },
           voice: { type: 'string', description: 'Cloned voice profile or engine voice for the voiceover' },
           voiceover_audio: { type: 'string', description: 'Existing audio file to use instead' },
-          engine: { type: 'string', description: 'Image engine for image_prompt scenes' },
+          engine: { type: 'string', description: 'Optional IMAGE engine id for image_prompt scenes (omit to use the default). The voiceover uses the voice/TTS engine automatically — do not put it here.' },
           save_as: { type: 'string', description: 'Default media/ads/<title>/<title>.webm' },
         },
         required: ['title', 'scenes'],
@@ -541,7 +558,7 @@ function createVideo(host: MediaHost): Tool {
       const k = Math.min(1, 1080 / Math.min(full.width, full.height));
       const size = { width: Math.round((full.width * k) / 2) * 2, height: Math.round((full.height * k) / 2) * 2 };
       const toGenerate = scenes.filter((s) => !s.image && s.image_prompt).length;
-      const imgEngine = toGenerate ? await host.engine('image', args.engine) : undefined;
+      const imgEngine = toGenerate ? await optionalImageEngine(host, args.engine) : undefined;
       await approveMedia(host, imgEngine, `Create video "${args.title}"`, `${scenes.length} scenes, ${size.width}×${size.height}${args.voiceover_text ? ', with voiceover' : ''}${toGenerate ? `, ${toGenerate} images to generate` : ''}`);
 
       const notes: string[] = [];

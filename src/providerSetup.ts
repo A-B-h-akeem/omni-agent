@@ -169,6 +169,11 @@ export async function testProviderFlow(
     `First token ${report.firstTokenMs} ms, total ${report.totalMs} ms${report.tokensPerSec ? `, ~${report.tokensPerSec} tok/s` : ''}`,
     `${report.nativeToolCalls ? '✓ Native tool calling works' : '⚠ No native tool calling'} (${report.toolCallDetail})`,
   ];
+  if (report.gpuPercent !== undefined) {
+    lines.push(report.gpuPercent >= 100
+      ? `✓ Runs fully on the GPU (${report.modelSizeGB} GB with a ${cfg.contextWindow ?? 16384}-token context)`
+      : `⚠ Only ${report.gpuPercent}% of the model fits in GPU memory (${report.modelSizeGB} GB): it will be slow and use a lot of system RAM. Lower "contextWindow" for this model (e.g. 8192) or choose a smaller model.`);
+  }
   const current = cfg.toolMode ?? 'auto';
   const rec = report.recommendedToolMode!;
   const action = current !== rec ? `Use tool mode "${rec}"` : undefined;

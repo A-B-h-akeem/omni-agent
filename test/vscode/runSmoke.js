@@ -7,6 +7,18 @@ const os = require('os');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..', '..');
+// --vsix <file>: test the packaged extension exactly as users install it (not the source folder).
+const vsixArg = process.argv.indexOf('--vsix');
+let extensionPath = root;
+if (vsixArg > 0) {
+  const vsix = path.resolve(process.argv[vsixArg + 1]);
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-vsix-'));
+  const py = process.platform === 'win32' ? 'python' : 'python3';
+  const r = spawnSync(py, ['-c', 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])', vsix, out], { stdio: 'inherit' });
+  if (r.status !== 0) throw new Error('could not unpack ' + vsix);
+  extensionPath = path.join(out, 'extension');
+  console.log('Testing packaged extension from', extensionPath);
+}
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'omni-smoke-'));
 // A throwaway workspace so the chat test never writes into the repository.
 const workspace = path.join(tmp, 'workspace');
@@ -16,8 +28,11 @@ fs.writeFileSync(path.join(workspace, 'src', 'greet.js'), ['function greet(name)
 // --restricted: open the workspace untrusted (Restricted Mode) to test the security boundary.
 const restricted = process.argv.includes('--restricted');
 const flags = ['--disable-extensions', '--skip-welcome', '--skip-release-notes', ...(restricted ? [] : ['--disable-workspace-trust'])];
-const env = { OMNI_AGENT_TEST: '1', OMNI_AGENT_REPO: root, ...(restricted ? { OMNI_RESTRICTED: '1' } : {}) };
-const extensionTestsPath = path.join(__dirname, 'smoke.js');
+// --real <ollama model>: real-model trial in every mode (local Ollama + local engines only).
+const realArg = process.argv.indexOf('--real');
+const realModel = realArg > 0 ? process.argv[realArg + 1] : undefined;
+const env = { OMNI_AGENT_TEST: '1', OMNI_AGENT_REPO: root, ...(restricted ? { OMNI_RESTRICTED: '1' } : {}), ...(realModel ? { OMNI_REAL_MODEL: realModel, OMNI_REAL_ONLY: process.env.OMNI_REAL_ONLY ?? '' } : {}) };
+const extensionTestsPath = path.join(__dirname, realModel ? 'realModel.js' : 'smoke.js');
 
 function localVsCode() {
   const candidates = [
@@ -34,7 +49,7 @@ async function main() {
   const exe = localVsCode();
   if (exe) {
     const r = spawnSync(exe, [
-      `--extensionDevelopmentPath=${root}`,
+      `--extensionDevelopmentPath=${extensionPath}`,
       `--extensionTestsPath=${extensionTestsPath}`,
       `--user-data-dir=${path.join(tmp, 'user')}`,
       `--extensions-dir=${path.join(tmp, 'ext')}`,
@@ -45,7 +60,7 @@ async function main() {
   }
   const { runTests } = require('@vscode/test-electron');
   console.log('No local VS Code found; downloading VS Code stable for the test…');
-  await runTests({ extensionDevelopmentPath: root, extensionTestsPath, launchArgs: [...flags, workspace], extensionTestsEnv: env });
+  await runTests({ extensionDevelopmentPath: extensionPath, extensionTestsPath, launchArgs: [...flags, workspace], extensionTestsEnv: env });
   return 0;
 }
 
