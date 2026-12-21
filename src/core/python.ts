@@ -55,9 +55,13 @@ export class PythonKernel {
         this.version = r.python;
         resolve(r.python);
       });
-      proc.stdout.on('data', (d: Buffer) => this.onData(d.toString('utf8')));
+      // Events from a process we already killed (timeout/cancel) must not touch the new session: on
+      // Linux/macOS the old process's 'exit' can arrive after the restart and used to wipe its waiters (hang).
+      const current = () => this.proc === proc;
+      proc.stdout.on('data', (d: Buffer) => current() && this.onData(d.toString('utf8')));
       proc.stderr.on('data', (d: Buffer) => this.opts.log?.(`[python] ${d.toString('utf8').trimEnd()}`));
       proc.on('error', (e: NodeJS.ErrnoException) => {
+        if (!current()) return;
         const msg = e.code === 'ENOENT'
           ? `Python was not found ("${this.opts.python}"). Install Python 3 with pandas, or set omniAgent.pythonPath.`
           : `Could not start Python: ${e.message}`;
@@ -65,6 +69,7 @@ export class PythonKernel {
         reject(new Error(msg));
       });
       proc.on('exit', (code) => {
+        if (!current()) return;
         this.failAll(`Python session exited (code ${code}). Variables were lost; re-run earlier steps if needed.`);
         reject(new Error(`Python exited with code ${code} during startup`));
       });

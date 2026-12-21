@@ -18,7 +18,7 @@ VS Code extension (Cline-like): user configures any local model (Ollama/LM Studi
 - Don't start a new phase until the user explicitly asks. Never publish/push without explicit go-ahead.
 - Files must stay LF (.gitattributes); Edit tool on Windows may write CRLF — check with node, not grep.
 - Scorecard from CLI: see `src/core/eval/scorecard.ts` `runScorecard`; in VS Code: "Omni Agent: Run Model Scorecard" / "Run Self-Test".
-- Quality gates: `npm run lint`, `npm run typecheck`, `npm test` (117), `npm run test:vscode` (normal + --restricted), `npm run test:vsix` (same, against the packaged .vsix), `npm run coverage`.
+- Quality gates: `npm run lint`, `npm run typecheck`, `npm test` (118), `npm run test:vscode` (normal + --restricted), `npm run test:vsix` (same, against the packaged .vsix), `npm run coverage`.
 - Build: `npm run build`; tests: `npm test`; VS Code smoke: `node test/vscode/runSmoke.js`; package: `npm run package`.
 - `src/core/` must not import `vscode`. Run with F5 ("Run Omni Agent").
 - Voice/3D/ad media go to dedicated engines, not the chat LLM.

@@ -409,3 +409,15 @@ test('quick_chart builds valid, correct charts from flat arguments', async () =>
   const typo = await reg.execute('quick_chart', JSON.stringify({ data_file: 'data/sales.csv', chart_type: 'bar', x: 'Product' }), {});
   assert.match(typo.output, /Unknown column\(s\) "Product" \(did you mean "product"\?\)/);
 });
+
+test('python kernel: a late "exit" from the killed process does not break the restarted session (Linux/macOS hang)', { skip: !hasPython && 'python not installed', timeout: 30_000 }, async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'omni-py-'));
+  const k = newKernel(dir, path.join(dir, 'figs'));
+  assert.equal((await k.run('1')).result, '1');
+  const old = (k as any).proc;
+  k.dispose();
+  const next = k.run('2 + 2'); // starts a new session
+  await new Promise((r) => setTimeout(r, 0));
+  old.emit('exit', null); // the killed process's exit event arriving after the restart, as on Linux/macOS
+  assert.equal((await next).result, '4');
+});
