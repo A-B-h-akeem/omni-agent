@@ -27,7 +27,8 @@ fs.writeFileSync(path.join(workspace, 'src', 'greet.js'), ['function greet(name)
 
 // --restricted: open the workspace untrusted (Restricted Mode) to test the security boundary.
 const restricted = process.argv.includes('--restricted');
-const flags = ['--disable-extensions', '--skip-welcome', '--skip-release-notes', ...(restricted ? [] : ['--disable-workspace-trust'])];
+// Same defaults as @vscode/test-electron (sandbox flags are needed on CI Linux), except workspace trust.
+const flags = ['--disable-extensions', '--skip-welcome', '--skip-release-notes', '--disable-updates', '--no-cached-data', '--disable-gpu-sandbox', ...(process.env.CI ? ['--no-sandbox'] : []), ...(restricted ? [] : ['--disable-workspace-trust'])];
 // --real <ollama model>: real-model trial in every mode (local Ollama + local engines only).
 const realArg = process.argv.indexOf('--real');
 const realModel = realArg > 0 ? process.argv[realArg + 1] : undefined;
@@ -46,8 +47,15 @@ function localVsCode() {
 }
 
 async function main() {
-  const exe = localVsCode();
-  if (exe) {
+  let exe = localVsCode();
+  if (!exe) {
+    // Download VS Code but launch it ourselves: @vscode/test-electron's runTests always adds
+    // --disable-workspace-trust, which would make the Restricted Mode run silently trusted.
+    const { downloadAndUnzipVSCode } = require('@vscode/test-electron');
+    console.log('No local VS Code found; downloading VS Code stable for the test…');
+    exe = await downloadAndUnzipVSCode('stable');
+  }
+  {
     const r = spawnSync(exe, [
       `--extensionDevelopmentPath=${extensionPath}`,
       `--extensionTestsPath=${extensionTestsPath}`,
@@ -58,10 +66,6 @@ async function main() {
     ], { stdio: 'inherit', env: { ...process.env, ELECTRON_RUN_AS_NODE: undefined, ...env } });
     return r.status ?? 1;
   }
-  const { runTests } = require('@vscode/test-electron');
-  console.log('No local VS Code found; downloading VS Code stable for the test…');
-  await runTests({ extensionDevelopmentPath: extensionPath, extensionTestsPath, launchArgs: [...flags, workspace], extensionTestsEnv: env });
-  return 0;
 }
 
 main().then((code) => process.exit(code), (err) => {
