@@ -42,9 +42,12 @@ export class OllamaProvider implements LLMProvider {
   /** How much of the loaded model sits in GPU memory (from /api/ps); undefined if not loaded. */
   async loadInfo(signal?: AbortSignal): Promise<{ sizeBytes: number; vramBytes: number; gpuPercent: number; contextLength?: number } | undefined> {
     const j = await getJson(joinUrl(this.base(), 'api/ps'), this.headers(), signal);
-    const m = (j?.models ?? []).find((x: any) => x.name === this.cfg.model || x.model === this.cfg.model);
-    if (!m || !m.size) return undefined;
-    return { sizeBytes: m.size, vramBytes: m.size_vram ?? 0, gpuPercent: Math.round(((m.size_vram ?? 0) / m.size) * 100), contextLength: m.context_length };
+    // /api/ps lists full tags: a model configured as "llama3" is loaded as "llama3:latest".
+    const want = new Set([this.cfg.model, this.cfg.model.includes(':') ? this.cfg.model : `${this.cfg.model}:latest`]);
+    const m = (j?.models ?? []).find((x: any) => want.has(x.name) || want.has(x.model));
+    // Older Ollama releases have no size_vram: the GPU share is unknown, not 0%.
+    if (!m || !m.size || typeof m.size_vram !== 'number') return undefined;
+    return { sizeBytes: m.size, vramBytes: m.size_vram, gpuPercent: Math.round((m.size_vram / m.size) * 100), contextLength: m.context_length };
   }
 
   async chat(req: ChatRequest, onEvent?: (e: StreamEvent) => void): Promise<ChatResult> {

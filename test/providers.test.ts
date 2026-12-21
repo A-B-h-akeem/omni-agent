@@ -173,3 +173,19 @@ test('Ollama: reports how much of a loaded model is on the GPU (/api/ps)', async
     await srv.close();
   }
 });
+
+test('Ollama /api/ps: implicit :latest tag matches; older servers without size_vram give no GPU verdict', async () => {
+  const srv = await startServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ models: [
+      { name: 'llama3:latest', model: 'llama3:latest', size: 5_000_000_000, size_vram: 5_000_000_000 },
+      { name: 'old:7b', model: 'old:7b', size: 5_000_000_000 }, // pre-size_vram Ollama
+    ] }));
+  });
+  try {
+    assert.equal((await new OllamaProvider({ id: 'o', kind: 'ollama', baseUrl: srv.url, model: 'llama3' }).loadInfo())?.gpuPercent, 100);
+    assert.equal(await new OllamaProvider({ id: 'o', kind: 'ollama', baseUrl: srv.url, model: 'old:7b' }).loadInfo(), undefined);
+  } finally {
+    await srv.close();
+  }
+});

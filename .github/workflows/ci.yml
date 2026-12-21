@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # Oldest VS Code that package.json "engines" allows; tested so the claim stays true.
+  OLDEST_VSCODE: 1.90.0
+  # Last release (0.5.0). Its saved settings and chats must keep working after an upgrade.
+  PREVIOUS_RELEASE: de1ab09011d6cdd1c0173dcb92deeb96070bbaf8
+
 jobs:
   test:
     name: Test (${{ matrix.os }})
@@ -39,6 +45,17 @@ jobs:
       - name: Integration tests in a real VS Code window
         if: runner.os != 'Linux'
         run: npm run test:vscode
+      - name: Oldest supported VS Code (Linux)
+        if: runner.os == 'Linux'
+        run: VSCODE_VERSION=$OLDEST_VSCODE xvfb-run -a npm run test:vscode
+      - name: Upgrade from the previous release keeps settings and chats (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          git fetch --depth=1 origin $PREVIOUS_RELEASE
+          git worktree add ../previous $PREVIOUS_RELEASE
+          ln -s "$GITHUB_WORKSPACE/node_modules" ../previous/node_modules
+          (cd ../previous && npm run build)
+          xvfb-run -a node test/vscode/runUpgrade.js --from ../previous
 
   package:
     name: Package VSIX

@@ -13,6 +13,7 @@ import { analyzeAudio, encodeWav } from './core/media/audio';
 import { analyzeModel, buildReliefGlb } from './core/media/model3d';
 import { encodePng } from './core/media/png';
 import { fromDataUri } from './core/media/mediaTools';
+import { download } from './core/media/engines';
 
 let mcp: McpManager | undefined;
 let chatView: ChatViewProvider | undefined;
@@ -210,6 +211,9 @@ export function activate(ctx: vscode.ExtensionContext) {
   // Test-only hook, registered only inside the integration-test harness.
   if (process.env.OMNI_AGENT_TEST === '1') {
     ctx.subscriptions.push(vscode.commands.registerCommand('omniAgent._testChatTurn', (text: string, mode: AgentMode) => chat.runTurnForTest(text, mode)));
+    // Media-engine HTTP path (bundled undici Agent + the host's fetch) on this VS Code's Node.
+    ctx.subscriptions.push(vscode.commands.registerCommand('omniAgent._testEngineDownload', async (url: string) => (await download(url)).toString('utf8')));
+    ctx.subscriptions.push(vscode.commands.registerCommand('omniAgent._testRestoreChat', (saved: unknown) => chat.restoreForTest(saved)));
     ctx.subscriptions.push(vscode.commands.registerCommand('omniAgent._testSavedChat', () => ctx.workspaceState.get('omniAgent.chat.v1')));
   }
 

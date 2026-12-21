@@ -245,6 +245,13 @@ Pick **Data analysis** or **Visualisation** in the chat's mode menu. Python is o
   - the 3D relief loads in model-viewer
   - a video encodes with its audio track
   - audio plays
+- a media-engine HTTP request works on this VS Code's Node version
+
+**Backward compatibility** (both run in CI on Linux):
+
+- `VSCODE_VERSION=1.90.0 node test/vscode/runSmoke.js` runs the same checks on the oldest VS Code that `engines` allows (1.90.0, Node 20.9). Raise `engines.vscode` if this stops passing.
+- `node test/vscode/runUpgrade.js --from <old .vsix or extension folder>` runs the old version first, which saves providers, engines, settings and a chat. The current build then opens the same profile and must keep all of it and continue the old chat. VS Code keeps extension storage in memory during tests, so the saved chat is handed over through a file and loaded through the normal restore code.
+- Keep setting names, command IDs and the saved-chat key (`omniAgent.chat.v1`) stable. If a format must change, read the old one too and add a test.
 
 ## Project layout
 

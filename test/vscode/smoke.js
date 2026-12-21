@@ -122,6 +122,15 @@ exports.run = async function () {
     assert.ok(r.audio.ok, 'audio: ' + r.audio.error);
   });
 
+  await check(`Media-engine HTTP request works on this VS Code (${vscode.version}, Node ${process.versions.node})`, async () => {
+    const srv = http.createServer((req, res) => res.end('engine-ok'));
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    try {
+      const body = await vscode.commands.executeCommand('omniAgent._testEngineDownload', `http://127.0.0.1:${srv.address().port}/x.png`);
+      assert.strictEqual(body, 'engine-ok');
+    } finally { srv.close(); }
+  });
+
   await check('Full chat turn through the real chat panel code: model → read_file → edit_file (auto-approved) → answer', async () => {
     const path = require('path');
     const fsx = require('fs');

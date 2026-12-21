@@ -18,7 +18,11 @@ Found by running a real local model (qwen3.5:4b via Ollama) through the packaged
   - missing files say "not found"
   - Windows-invalid file names are reported as such
   - an unknown Ollama model suggests `ollama pull`
-- **Test Model** shows how much of an Ollama model fits on the GPU and warns when it spills to the CPU.
+- **Test Model** shows how much of an Ollama model fits on the GPU and warns when it spills to the CPU. Older Ollama servers that don't report GPU memory get no verdict instead of a false "0% on GPU" warning, and `llama3` matches the loaded `llama3:latest`.
+- **Backward compatible** (tested in VS Code and in CI):
+  - works on VS Code 1.90.0 (the oldest version `engines` allows; Node 20.9) as well as the latest
+  - upgrading from 0.5.0 keeps providers, media engines, settings and the saved chat, and the old conversation continues
+  - no setting, command or tool was renamed or removed
 - **Testing:**
   - `npm run test:vsix` runs the VS Code tests against the packaged `.vsix`
   - `node test/vscode/runSmoke.js --real <ollama-model>` runs a real-model trial in every mode

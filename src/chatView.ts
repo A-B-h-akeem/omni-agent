@@ -107,6 +107,12 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
   }
 
   /** Integration-test entry point: runs one chat turn exactly like the UI does and returns what the UI would receive. */
+  /** Test hook: load a saved chat (e.g. one written by an older version) the way a window reload does. */
+  async restoreForTest(saved: unknown): Promise<void> {
+    await this.ctx.workspaceState.update(ChatViewProvider.STORE_KEY, saved);
+    this.restore();
+  }
+
   async runTurnForTest(text: string, mode: AgentMode): Promise<any[]> {
     this.mode = mode;
     this.testSink = [];

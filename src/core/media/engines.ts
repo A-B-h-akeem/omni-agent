@@ -508,7 +508,7 @@ export function nearestAspect(w: number, h: number): string {
   });
 }
 
-async function download(url: string, signal?: AbortSignal): Promise<Buffer> {
+export async function download(url: string, signal?: AbortSignal): Promise<Buffer> {
   const res = await fetch(url, { signal, dispatcher: dispatcher() } as RequestInit);
   if (!res.ok) throw new ProviderError(`Download failed: HTTP ${res.status} from ${url}`);
   return Buffer.from(await res.arrayBuffer());
