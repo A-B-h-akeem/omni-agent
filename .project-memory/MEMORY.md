@@ -9,7 +9,7 @@ VS Code extension (Cline-like): user configures any local model (Ollama/LM Studi
 - Goal: deployable plugin, verified with real local models only (no cloud, user rule)
 - Plan: none (PLAN.md phases done)
 - Done: v0.5.1: real-model trials through the packaged .vsix in every mode, fixes (quick_chart, empty-reply nudge, tolerant inputs, clearer errors, GPU-fit check); qwen3.5:4b B 89.5; 117 tests + 12 VS Code checks on source and on the .vsix; model cards + evaluation report (reports/MODEL_CARDS.md, reports/report.html, private artifact https://claude.ai/artifact/DTbnnhWUMhubCaRqzinWBc)
-- In progress: backward-compatibility checks (VS Code 1.90.0, upgrade from 0.5.0, older Ollama) pass locally; final .vsix regression running, then commit + push + CI
+- In progress: backward compatibility done and verified (1.90.0 + latest, source + .vsix, upgrade from 0.5.0); committed locally (21b977d), push blocked by the permission check, waiting for the user
 - Next: 1. Code is on GitHub (public): https://github.com/A-B-h-akeem/omni-agent. 2. Marketplace publishing waits on publisher id, VSCE_PAT. 3. Optional: re-score the other local models on v0.5.1.
 - Blockers / open questions: Marketplace publishing credentials; data shaping (pivot/merge) still weak for small models (30)
 - Updated: 2026-12-21, Claude
