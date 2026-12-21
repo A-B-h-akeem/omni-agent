@@ -10,9 +10,9 @@ VS Code extension (Cline-like): user configures any local model (Ollama/LM Studi
 - Plan: none (PLAN.md phases done)
 - Done: v0.5.1: real-model trials through the packaged .vsix in every mode, fixes (quick_chart, empty-reply nudge, tolerant inputs, clearer errors, GPU-fit check); qwen3.5:4b B 89.5; 116 tests + 12 VS Code checks on source and on the .vsix
 - In progress: nothing (Ollama stopped)
-- Next: 1. Publishing waits on user's GitHub URL, publisher id, VSCE_PAT. 2. Optional: re-score the other local models on v0.5.1.
+- Next: 1. Supervisor wants the code checked in: push to a private GitHub repo once the user says go / gives a URL. 2. Marketplace publishing waits on publisher id, VSCE_PAT. 2. Optional: re-score the other local models on v0.5.1.
 - Blockers / open questions: publishing credentials; data shaping (pivot/merge) still weak for small models (30)
-- Updated: 2026-12-20, Claude
+- Updated: 2026-12-21, Claude
 
 ## Rules & gotchas
 - Don't start a new phase until the user explicitly asks. Never publish/push without explicit go-ahead.
