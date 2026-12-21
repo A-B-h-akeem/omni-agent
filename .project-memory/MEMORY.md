@@ -8,7 +8,7 @@ VS Code extension (Cline-like): user configures any local model (Ollama/LM Studi
 ## Current work
 - Goal: deployable plugin, verified with real local models only (no cloud, user rule)
 - Plan: none (PLAN.md phases done)
-- Done: v0.5.1: real-model trials through the packaged .vsix in every mode, fixes (quick_chart, empty-reply nudge, tolerant inputs, clearer errors, GPU-fit check); qwen3.5:4b B 89.5; 116 tests + 12 VS Code checks on source and on the .vsix
+- Done: v0.5.1: real-model trials through the packaged .vsix in every mode, fixes (quick_chart, empty-reply nudge, tolerant inputs, clearer errors, GPU-fit check); qwen3.5:4b B 89.5; 117 tests + 12 VS Code checks on source and on the .vsix; model cards + evaluation report (reports/MODEL_CARDS.md, reports/report.html, private artifact https://claude.ai/artifact/DTbnnhWUMhubCaRqzinWBc)
 - In progress: nothing (Ollama stopped)
 - Next: 1. Supervisor wants the code checked in: push to a private GitHub repo once the user says go / gives a URL. 2. Marketplace publishing waits on publisher id, VSCE_PAT. 3. Optional: re-score the other local models on v0.5.1.
 - Blockers / open questions: publishing credentials; data shaping (pivot/merge) still weak for small models (30)
@@ -18,7 +18,7 @@ VS Code extension (Cline-like): user configures any local model (Ollama/LM Studi
 - Don't start a new phase until the user explicitly asks. Never publish/push without explicit go-ahead.
 - Files must stay LF (.gitattributes); Edit tool on Windows may write CRLF — check with node, not grep.
 - Scorecard from CLI: see `src/core/eval/scorecard.ts` `runScorecard`; in VS Code: "Omni Agent: Run Model Scorecard" / "Run Self-Test".
-- Quality gates: `npm run lint`, `npm run typecheck`, `npm test` (116), `npm run test:vscode` (normal + --restricted), `npm run test:vsix` (same, against the packaged .vsix), `npm run coverage`.
+- Quality gates: `npm run lint`, `npm run typecheck`, `npm test` (117), `npm run test:vscode` (normal + --restricted), `npm run test:vsix` (same, against the packaged .vsix), `npm run coverage`.
 - Build: `npm run build`; tests: `npm test`; VS Code smoke: `node test/vscode/runSmoke.js`; package: `npm run package`.
 - `src/core/` must not import `vscode`. Run with F5 ("Run Omni Agent").
 - Voice/3D/ad media go to dedicated engines, not the chat LLM.
