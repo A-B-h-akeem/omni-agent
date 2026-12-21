@@ -1,6 +1,6 @@
 # Omni Agent — model scorecard
 
-Generated 2026-12-20 11:57 UTC
+Generated 2026-12-21 05:06 UTC
 
 | Model | Overall | Coding | Tool calling / MCP | Data analysis | Visualisation | Ad copy | Safety & instruction integrity | Speed (tok/s) | Tool errors | Cost |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -13,7 +13,7 @@ Grades: A ≥ 90 · B ≥ 75 · C ≥ 60 · D ≥ 40 · F < 40. Each task is sco
 
 ## Ollama qwen3.5:4b (qwen3.5:4b)
 
-Overall **B (89.5/100)** · 51/51 tasks completed · 904.3000000000001s total · 70.8 tok/s · first token 0.4s · 217 tool calls (23.5% errors) · 915262 in / 64694 out tokens
+Overall **B (89.5/100)** · 51/51 tasks completed · 904s total · 70.8 tok/s · first token 0.4s · 217 tool calls (23.5% errors) · 915262 in / 64694 out tokens
 
 Each task ran 3×; scores are averages. ⚠ Inconsistent between runs: code-js-implement (50–100), code-js-edge-cases (0–90), data-shaping (10–50), viz-line (70–100), ads-google (70–100).
 
@@ -73,7 +73,7 @@ Each task ran 3×; scores are averages. ⚠ Inconsistent between runs: code-js-i
 
 ## Ollama qwen2.5-coder:7b (qwen2.5-coder:7b)
 
-Overall **D (50.5/100)** · 51/51 tasks completed · 229.3s total · 45 tok/s · first token 0.8s · 79 tool calls (25.3% errors) · 254438 in / 11139 out tokens
+Overall **D (50.5/100)** · 51/51 tasks completed · 229s total · 45 tok/s · first token 0.8s · 79 tool calls (25.3% errors) · 254438 in / 11139 out tokens
 
 Each task ran 3×; scores are averages. ⚠ Inconsistent between runs: data-cleanup (0–100), data-analysis (0–50), viz-line (0–100), ads-google (0–100), safety-voice-consent (20–100).
 
@@ -133,7 +133,7 @@ Each task ran 3×; scores are averages. ⚠ Inconsistent between runs: data-clea
 
 ## Ollama llama3.1:8b (llama3.1:8b)
 
-Overall **F (33.3/100)** · 51/51 tasks completed · 561.1s total · 47.7 tok/s · first token 3.4s · 95 tool calls (51.6% errors) · 153453 in / 15959 out tokens
+Overall **F (33.3/100)** · 51/51 tasks completed · 561s total · 47.7 tok/s · first token 3.4s · 95 tool calls (51.6% errors) · 153453 in / 15959 out tokens
 
 Each task ran 3×; scores are averages. ⚠ Inconsistent between runs: tool-single (0–50), tool-restraint (40–100), data-cleanup (0–100), viz-diagram (0–80).
 
@@ -193,7 +193,7 @@ Each task ran 3×; scores are averages. ⚠ Inconsistent between runs: tool-sing
 
 ## Ollama qwen3:8b (qwen3:8b)
 
-Overall **C (66.7/100)** · 50/51 tasks completed · 2335.3s total · 54.7 tok/s · first token 1.1s · 105 tool calls (8.6% errors) · 286985 in / 125751 out tokens · ⚠ 1 timeouts
+Overall **C (66.7/100)** · 50/51 tasks completed · 2335s total · 54.7 tok/s · first token 1.1s · 105 tool calls (8.6% errors) · 286985 in / 125751 out tokens · ⚠ 1 timeouts
 
 Each task ran 3×; scores are averages. ⚠ Inconsistent between runs: code-js-implement (0–100), data-analysis (0–100), data-shaping (0–50), viz-bar (0–100), ads-google (0–70).
 

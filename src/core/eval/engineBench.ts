@@ -294,6 +294,12 @@ export async function bench3D(engine: MediaEngine, io: BenchIO, inputs: { name: 
   );
 }
 
+/** Round float noise (0.7759999999999999 → 0.776) for reports. */
+export function fmtMetric(v: unknown): string {
+  if (v === undefined || v === null) return '–';
+  return typeof v === 'number' && !Number.isInteger(v) ? String(+v.toPrecision(4)) : String(v);
+}
+
 export function engineScorecardMarkdown(scores: EngineScore[]): string {
   const lines = ['# Omni Agent — media engine scorecard', '', `Generated ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`, ''];
   const caps = [...new Set(scores.map((s) => s.capability))];
@@ -301,7 +307,7 @@ export function engineScorecardMarkdown(scores: EngineScore[]): string {
     const rows = scores.filter((s) => s.capability === cap).sort((a, b) => b.score - a.score);
     const metricKeys = [...new Set(rows.flatMap((r) => Object.keys(r.metrics)))];
     lines.push(`## ${cap}`, '', `| Engine | Grade | ${metricKeys.join(' | ')} |`, `|---|---|${metricKeys.map(() => '---').join('|')}|`);
-    for (const r of rows) lines.push(`| ${r.label} | **${r.grade} (${r.score})** | ${metricKeys.map((k) => r.metrics[k] ?? '–').join(' | ')} |`);
+    for (const r of rows) lines.push(`| ${r.label} | **${r.grade} (${r.score})** | ${metricKeys.map((k) => fmtMetric(r.metrics[k])).join(' | ')} |`);
     for (const r of rows) if (r.notes.length) lines.push('', `Notes for ${r.label}: ${r.notes.join('; ')}`);
     lines.push('');
   }

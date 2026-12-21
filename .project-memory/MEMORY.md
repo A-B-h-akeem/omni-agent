@@ -33,4 +33,5 @@ VS Code extension (Cline-like): user configures any local model (Ollama/LM Studi
 
 ## Topics
 - `PLAN.md`: the build plan; read before starting or finishing a step.
+- `reports/MODEL_CARDS.md`, `reports/report.html`: model cards + evaluation report for the supervisor (2026-12-21).
 - `history/`: what happened and why, one file per day; `history/SUMMARY.md` is one line per month. Search it, don't read it all (see RULES.md).

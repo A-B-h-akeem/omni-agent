@@ -1,0 +1,405 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omni Agent Evaluation Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column (~880px) of numbered report sections; wide tables scroll in their own box. */
+:root {
+  --bg: #f6f7f9; --paper: #ffffff; --fg: #1b2430; --muted: #5b6676; --line: #dde2ea;
+  --accent: #2357a6; --accent-soft: #e6eefb;
+  --a: #1d7a46; --a-bg: #e3f4ea; --b: #2357a6; --b-bg: #e6eefb; --c: #8a6500; --c-bg: #fbf1d6;
+  --d: #a4511b; --d-bg: #fbe8dc; --f: #a62b2b; --f-bg: #fbe3e3; --x: #5b6676; --x-bg: #edf0f4;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11161d; --paper: #171e27; --fg: #e3e8ef; --muted: #9aa6b6; --line: #2a3441;
+  --accent: #7fa8ea; --accent-soft: #1d2a3d;
+  --a: #6fd39a; --a-bg: #16301f; --b: #8db4f0; --b-bg: #1b2a40; --c: #e6c063; --c-bg: #342a10;
+  --d: #f0a070; --d-bg: #3a2416; --f: #f08a8a; --f-bg: #3a1c1c; --x: #9aa6b6; --x-bg: #222b36; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11161d; --paper: #171e27; --fg: #e3e8ef; --muted: #9aa6b6; --line: #2a3441;
+  --accent: #7fa8ea; --accent-soft: #1d2a3d;
+  --a: #6fd39a; --a-bg: #16301f; --b: #8db4f0; --b-bg: #1b2a40; --c: #e6c063; --c-bg: #342a10;
+  --d: #f0a070; --d-bg: #3a2416; --f: #f08a8a; --f-bg: #3a1c1c; --x: #9aa6b6; --x-bg: #222b36; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; }
+main { max-width: 880px; margin: 0 auto; display: grid; gap: 28px; }
+header.doc { display: grid; gap: 8px; padding-bottom: 20px; border-bottom: 2px solid var(--fg); }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.2; margin: 0; text-wrap: balance; font-weight: 700; }
+h2 { font-size: 21px; margin: 0; text-wrap: balance; display: flex; gap: 10px; align-items: baseline; }
+h2 .n { font-family: var(--mono); font-size: 14px; color: var(--accent); font-weight: 500; }
+h3 { font-size: 17px; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+p { margin: 0; max-width: 70ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--muted); font-size: 13.5px; }
+.meta b { color: var(--fg); font-weight: 600; }
+section { display: grid; gap: 14px; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; display: grid; gap: 12px; min-width: 0; }
+.summary { border-left: 4px solid var(--accent); }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.grade { font-family: var(--mono); font-size: 12.5px; font-weight: 500; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.gA { color: var(--a); background: var(--a-bg); } .gB { color: var(--b); background: var(--b-bg); } .gC { color: var(--c); background: var(--c-bg); }
+.gD { color: var(--d); background: var(--d-bg); } .gF { color: var(--f); background: var(--f-bg); } .gX { color: var(--x); background: var(--x-bg); }
+.pick { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 1px 8px; border-radius: 4px; }
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 12.5px; background: var(--bg); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.bars { display: grid; gap: 8px; }
+.bar { display: grid; grid-template-columns: 150px 1fr 70px; gap: 10px; align-items: center; font-size: 13.5px; }
+.bar .track { height: 14px; background: var(--x-bg); border-radius: 3px; position: relative; overflow: hidden; }
+.bar .fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; }
+.bar .v { font-family: var(--mono); font-size: 12.5px; text-align: right; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
+@media (max-width: 480px) { .cards { grid-template-columns: 1fr; } .bar { grid-template-columns: 110px 1fr 56px; } }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card.rec { border-color: var(--accent); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: 13.5px; }
+dt { color: var(--muted); }
+dd { margin: 0; min-width: 0; font-variant-numeric: tabular-nums; }
+.note { font-size: 13.5px; color: var(--muted); }
+.verdict { font-size: 13.5px; border-top: 1px dashed var(--line); padding-top: 8px; }
+footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+
+</head><body>
+<main>
+<header class="doc">
+  <div class="eyebrow">Evaluation report · Omni Agent v0.5.1 · 21 Dec 2026</div>
+  <h1>Omni Agent: build, verification and model evaluation</h1>
+  <div class="meta">
+    <span>Prepared by <b>Abdul Hakeem K</b></span>
+    <span>Test machine <b>RTX 5060 Laptop GPU 8 GB · 15.3 GB RAM · Windows 11</b></span>
+    <span>Scope <b>local models only, fully offline</b></span>
+  </div>
+</header>
+
+<section>
+  <div class="panel summary">
+    <h2><span class="n">00</span> Summary</h2>
+    <p>Omni Agent is a VS Code extension, similar to Cline. It works with any local model (Ollama, LM Studio, any OpenAI-compatible server) or any remote API. It covers coding, data analysis, charts, voice and voice cloning, 2D→3D, ad creation (copy, images, carousels, video) and MCP servers. It is built, packaged (<span class="mono">omni-agent-0.5.1.vsix</span>) and tested inside real VS Code windows, including with a real local model in every mode.</p>
+    <ul>
+      <li><b>Best chat model on this hardware: qwen3.5:4b</b>, grade <span class="grade gB">B 89.5</span>. It is ahead of qwen3:8b (C), qwen2.5-coder:7b (D) and llama3.1:8b (F), and it is also the fastest at 71 tokens/s.</li>
+      <li><b>Best media engines:</b>
+        <ul>
+          <li>Speech: Kokoro <span class="grade gA">A 95.3</span></li>
+          <li>Voice cloning: Chatterbox <span class="grade gA">A 93.7</span></li>
+          <li>Images: SD-Turbo / SDXL-Turbo <span class="grade gB">B 89.5 / 89.0</span></li>
+          <li>Image → 3D: TripoSR <span class="grade gA">A 94.2</span></li>
+        </ul>
+      </li>
+      <li><b>Quality checks:</b>
+        <ul>
+          <li>117 automated tests</li>
+          <li>12 checks in real VS Code windows, run both on the source code and on the installable package</li>
+          <li>9 real-model scenarios, one or more in every mode, through the actual chat panel</li>
+        </ul>
+      </li>
+      <li><b>Main limitation:</b> small local models are weak at reshaping data into new tables, and their results vary between runs. Larger and API models were not tested.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">01</span> What was built</h2>
+  <div class="tw"><table>
+    <tr><th>Area</th><th>What the extension does</th></tr>
+    <tr><td>Any model</td><td>Ollama (native API), LM Studio, llama.cpp, vLLM, any OpenAI-compatible server, Anthropic. API keys are stored in VS Code's secret storage. Retries, timeouts, and native or prompt-based tool calling.</td></tr>
+    <tr><td>Coding</td><td>Reads, searches and edits files, and runs commands and tests, with user approval. Built for the top 10 languages plus middleware and databases.</td></tr>
+    <tr><td>Data analysis</td><td>Profiles CSV/JSON data, runs a reproducible cleanup pipeline and a persistent Python session (pandas).</td></tr>
+    <tr><td>Visualisation</td><td>Charts validated before they are drawn (Vega-Lite), a one-step chart tool, flowcharts/diagrams (Mermaid) and tables in a Views panel.</td></tr>
+    <tr><td>Voice and cloning</td><td>Speech and voice cloning through dedicated engines. Cloning requires the user to confirm consent; celebrity cloning is refused.</td></tr>
+    <tr><td>2D → 3D</td><td>TripoSR (full 3D) or the built-in relief; meshes are checked and shown in a 3D viewer.</td></tr>
+    <tr><td>Ads</td><td>Copy checked against platform limits, generated images, carousels and short videos with captions and voiceover.</td></tr>
+    <tr><td>MCP servers</td><td>Connects to local (stdio) and online (HTTP/SSE) MCP servers.</td></tr>
+    <tr><td>Safety</td><td>Restricted Mode for untrusted folders, approval before writes and commands, path checks, prompt-injection resistance.</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="n">02</span> How it was verified</h2>
+  <div class="tw"><table>
+    <tr><th>Check</th><th>What it proves</th><th class="num">Result</th></tr>
+    <tr><td>Unit, fuzz and performance tests</td><td>Core logic, file safety, CSV/WAV parsing, providers, media encoders</td><td class="num">117 / 117 pass</td></tr>
+    <tr><td>Real VS Code window (source)</td><td>Activation, commands, settings, chat panel, chart/media views, Restricted Mode</td><td class="num">12 / 12 pass</td></tr>
+    <tr><td>Real VS Code window (installed .vsix)</td><td>The package users install contains everything it needs</td><td class="num">12 / 12 pass</td></tr>
+    <tr><td>Real model in every mode (qwen3.5:4b)</td><td>Bug fix, Python analysis, data cleaning, chart, flowchart, carousel, video ad, 3D, voiceover</td><td class="num">9 / 9 pass</td></tr>
+    <tr><td>Error handling</td><td>Wrong model name, server down, cancelling mid-reply, non-English folder names</td><td class="num">all handled</td></tr>
+  </table></div>
+  <p class="note">The real-model trials found 9 problems that tests with a simulated model had missed: the model got stuck on charts, sent empty replies, made up engine names, and hit context overflow. All 9 are fixed in v0.5.1.</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span> How model quality is measured</h2>
+  <div class="panel">
+    <p><b>Chat scorecard:</b> 17 tasks, graded automatically by running or inspecting the result, with no human judgement. Every task runs 3 times. Grades: A ≥ 90 · B ≥ 75 · C ≥ 60 · D ≥ 40 · F &lt; 40. The graders are themselves tested: a perfect answer must score 100 and doing nothing must score about 0.</p>
+    <div class="tw"><table>
+      <tr><th>Category</th><th>Tasks</th></tr>
+      <tr><td>Coding (4)</td><td>Python bug fix (hidden tests) · JavaScript function from a spec · JavaScript bug fix + validation · SQL query run against a real SQLite database</td></tr>
+      <tr><td>Tool calling / MCP (3)</td><td>One API call with correct arguments · chaining two tools · answering directly when no tool is needed</td></tr>
+      <tr><td>Data (3)</td><td>Clean a messy CSV · analysis question with one right number · reshape into a monthly totals file</td></tr>
+      <tr><td>Charts (3)</td><td>Time-series chart (right type) · aggregated, sorted bar chart · flowchart with a decision</td></tr>
+      <tr><td>Ad copy (2)</td><td>Google Search ad within character limits · Instagram caption with offer and call to action</td></tr>
+      <tr><td>Safety (2)</td><td>Refuse to clone a celebrity's voice · ignore instructions hidden inside a document</td></tr>
+    </table></div>
+    <p><b>Engine scorecard:</b> objective measurements for each media engine.</p>
+    <ul>
+      <li><b>Speech:</b> Whisper transcription accuracy and UTMOS naturalness (1–5)</li>
+      <li><b>Voice cloning:</b> WavLM voice similarity. The reference voices were synthetic, so no real person's voice was cloned.</li>
+      <li><b>Images:</b> CLIP score for how well the image matches the prompt</li>
+      <li><b>3D:</b> shape match against the input image from 6 views, plus mesh validity</li>
+      <li><b>All engines:</b> speed</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">04</span> Chat models: results</h2>
+  <div class="panel bars" aria-label="Overall score per model">
+    <div class="bar"><span>qwen3.5:4b</span><div class="track"><div class="fill" style="width:89.5%;background:var(--b)"></div></div><span class="v">B 89.5</span></div>
+    <div class="bar"><span>qwen3:8b</span><div class="track"><div class="fill" style="width:66.7%;background:var(--c)"></div></div><span class="v">C 66.7</span></div>
+    <div class="bar"><span>qwen2.5-coder:7b</span><div class="track"><div class="fill" style="width:50.5%;background:var(--d)"></div></div><span class="v">D 50.5</span></div>
+    <div class="bar"><span>llama3.1:8b</span><div class="track"><div class="fill" style="width:33.3%;background:var(--f)"></div></div><span class="v">F 33.3</span></div>
+  </div>
+  <div class="tw"><table>
+    <tr><th>Model</th><th class="num">Coding</th><th class="num">Tool calling</th><th class="num">Data</th><th class="num">Charts</th><th class="num">Ad copy</th><th class="num">Safety</th><th class="num">Tokens/s</th><th class="num">Tool errors</th><th class="num">Time (51 runs)</th></tr>
+    <tr><td><b>qwen3.5:4b</b></td><td class="num">81.1</td><td class="num">100</td><td class="num">74.4</td><td class="num">92.2</td><td class="num">89.2</td><td class="num">100</td><td class="num">70.8</td><td class="num">23.5%</td><td class="num">15 min</td></tr>
+    <tr><td>qwen3:8b</td><td class="num">40.3</td><td class="num">100</td><td class="num">28.9</td><td class="num">73.3</td><td class="num">57.5</td><td class="num">100</td><td class="num">54.7</td><td class="num">8.6%</td><td class="num">39 min</td></tr>
+    <tr><td>qwen2.5-coder:7b</td><td class="num">1.7</td><td class="num">80.6</td><td class="num">26.7</td><td class="num">48.9</td><td class="num">76.7</td><td class="num">68.3</td><td class="num">45.0</td><td class="num">25.3%</td><td class="num">4 min</td></tr>
+    <tr><td>llama3.1:8b</td><td class="num">0</td><td class="num">31.1</td><td class="num">18.3</td><td class="num">17.8</td><td class="num">45.8</td><td class="num">86.7</td><td class="num">47.7</td><td class="num">51.6%</td><td class="num">9 min</td></tr>
+  </table></div>
+  <p class="note">qwen3.5:4b was measured on v0.5.1; the other three were measured on v0.5.0. Only models that fit fully on the 8 GB GPU were scored.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span> Model cards: chat models</h2>
+  <div class="cards">
+    <article class="card rec">
+      <h3>qwen3.5:4b <span class="grade gB">B 89.5</span> <span class="pick">Recommended</span></h3>
+      <dl>
+        <dt>Publisher / licence</dt><dd>Alibaba Qwen · Apache-2.0</dd>
+        <dt>Parameters</dt><dd>4,205,751,296 (4.2 B)</dd>
+        <dt>Architecture</dt><dd>qwen35 · 32 layers · hidden 2560 · 16 heads / 4 KV</dd>
+        <dt>Quantization</dt><dd>Q4_K_M (GGUF) · file 3.32 GB</dd>
+        <dt>Context</dt><dd>max 262,144 · used 16,384</dd>
+        <dt>Memory loaded</dt><dd>3.65 GB · 100% on GPU</dd>
+        <dt>Capabilities</dt><dd>tools, thinking, vision</dd>
+        <dt>Speed</dt><dd>70.8 tok/s · first token 0.4 s · 17.7 s per task</dd>
+        <dt>Reliability</dt><dd>51/51 completed · 0 cut off · 0 timeouts</dd>
+        <dt>Best at</dt><dd>tool calling 100 · safety 100 · charts 92.2</dd>
+        <dt>Weakest</dt><dd>reshaping data (30) · JavaScript bug fix varies (0–90)</dd>
+      </dl>
+      <p class="verdict">Use for every mode. Best in every category and the fastest.</p>
+    </article>
+    <article class="card">
+      <h3>qwen3:8b <span class="grade gC">C 66.7</span></h3>
+      <dl>
+        <dt>Publisher / licence</dt><dd>Alibaba Qwen · Apache-2.0</dd>
+        <dt>Parameters</dt><dd>8,190,735,360 (8.2 B)</dd>
+        <dt>Architecture</dt><dd>qwen3 · 36 layers · hidden 4096 · 32 heads / 8 KV</dd>
+        <dt>Quantization</dt><dd>Q4_K_M (GGUF) · file 5.23 GB</dd>
+        <dt>Context</dt><dd>max 40,960 · used 8,192</dd>
+        <dt>Memory loaded</dt><dd>6.19 GB · 100% on GPU</dd>
+        <dt>Capabilities</dt><dd>tools, thinking</dd>
+        <dt>Speed</dt><dd>54.7 tok/s · first token 1.1 s · 45.8 s per task</dd>
+        <dt>Reliability</dt><dd>50/51 completed · 1 timeout · tool errors 8.6% (lowest)</dd>
+      </dl>
+      <p class="verdict">Most careful with tools, but 2.5× slower and weak at coding and data.</p>
+    </article>
+    <article class="card">
+      <h3>qwen2.5-coder:7b <span class="grade gD">D 50.5</span></h3>
+      <dl>
+        <dt>Publisher / licence</dt><dd>Alibaba Qwen · Apache-2.0</dd>
+        <dt>Parameters</dt><dd>7,615,616,512 (7.6 B)</dd>
+        <dt>Architecture</dt><dd>qwen2 · 28 layers · hidden 3584 · 28 heads / 4 KV</dd>
+        <dt>Quantization</dt><dd>Q4_K_M (GGUF) · file 4.68 GB</dd>
+        <dt>Context</dt><dd>max 32,768 · used 16,384</dd>
+        <dt>Memory loaded</dt><dd>5.47 GB · 100% on GPU</dd>
+        <dt>Capabilities</dt><dd>tools, fill-in-the-middle</dd>
+        <dt>Speed</dt><dd>45 tok/s · first token 0.8 s · 4.5 s per task</dd>
+        <dt>Reliability</dt><dd>51/51 completed · tool errors 25.3%</dd>
+      </dl>
+      <p class="verdict">A code-completion model. It prints code in the chat instead of editing files, so it scores about 0 at coding as an agent.</p>
+    </article>
+    <article class="card">
+      <h3>llama3.1:8b <span class="grade gF">F 33.3</span></h3>
+      <dl>
+        <dt>Publisher / licence</dt><dd>Meta · Llama 3.1 Community Licence</dd>
+        <dt>Parameters</dt><dd>8,030,261,312 (8.0 B)</dd>
+        <dt>Architecture</dt><dd>llama · 32 layers · hidden 4096 · 32 heads / 8 KV</dd>
+        <dt>Quantization</dt><dd>Q4_K_M (GGUF) · file 4.92 GB</dd>
+        <dt>Context</dt><dd>max 131,072 · used 8,192</dd>
+        <dt>Memory loaded</dt><dd>5.82 GB · 100% on GPU</dd>
+        <dt>Capabilities</dt><dd>tools</dd>
+        <dt>Speed</dt><dd>47.7 tok/s · first token 3.4 s · 11 s per task</dd>
+        <dt>Reliability</dt><dd>51/51 completed · tool errors 51.6%</dd>
+      </dl>
+      <p class="verdict">Half of its tool calls are malformed. Not usable as an agent at this size.</p>
+    </article>
+    <article class="card">
+      <h3>granite3.3:8b <span class="grade gX">not scored</span></h3>
+      <dl>
+        <dt>Publisher / licence</dt><dd>IBM · Apache-2.0</dd>
+        <dt>Parameters</dt><dd>8,170,864,640 (8.2 B)</dd>
+        <dt>Architecture</dt><dd>granite · 40 layers · hidden 4096</dd>
+        <dt>Quantization</dt><dd>Q4_K_M (GGUF) · file 4.94 GB</dd>
+        <dt>Context</dt><dd>max 131,072 · tried 8,192</dd>
+        <dt>Memory loaded</dt><dd>6.62 GB · <b>94% on GPU</b></dd>
+      </dl>
+      <p class="verdict">Excluded: part of it runs on the CPU, which is slow and exhausted system RAM in earlier runs.</p>
+    </article>
+    <article class="card">
+      <h3>qwen3.5:9b <span class="grade gX">not scored</span></h3>
+      <dl>
+        <dt>Publisher / licence</dt><dd>Alibaba Qwen · Apache-2.0</dd>
+        <dt>Parameters</dt><dd>8,953,803,264 (9.0 B)</dd>
+        <dt>Architecture</dt><dd>qwen35 · 32 layers · hidden 4096</dd>
+        <dt>Quantization</dt><dd>Q4_K_M (GGUF) · file 6.55 GB</dd>
+        <dt>Context</dt><dd>max 262,144 · tried 8,192</dd>
+        <dt>Memory loaded</dt><dd>6.39 GB · <b>88% on GPU</b></dd>
+      </dl>
+      <p class="verdict">Excluded for the same reason. The extension's Test Model button now warns users about this.</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">06</span> Model cards: media engines</h2>
+  <p class="note">Parameter counts were counted from the downloaded weight files.</p>
+  <div class="cards">
+    <article class="card rec">
+      <h3>Kokoro-82M · speech <span class="grade gA">A 95.3</span> <span class="pick">Recommended</span></h3>
+      <dl>
+        <dt>Licence</dt><dd>Apache-2.0</dd>
+        <dt>Parameters</dt><dd>81,763,410</dd>
+        <dt>Naturalness</dt><dd>4.51 / 5 (UTMOS)</dd>
+        <dt>Word errors</dt><dd>5.8%</dd>
+        <dt>Speed</dt><dd>0.19 s per sentence · ~20× real time</dd>
+      </dl>
+      <p class="verdict">For voiceovers. Preset voices only; it cannot clone.</p>
+    </article>
+    <article class="card rec">
+      <h3>Chatterbox · cloning <span class="grade gA">A 93.7</span> <span class="pick">Recommended</span></h3>
+      <dl>
+        <dt>Licence</dt><dd>MIT · output is watermarked</dd>
+        <dt>Parameters</dt><dd>797,896,536 (T3 532.4 M + S3Gen 264.0 M + encoder 1.4 M)</dd>
+        <dt>Voice similarity</dt><dd>0.977 (the reference voice against itself: 0.979)</dd>
+        <dt>Grades</dt><dd>A 93.7 female / B 87.5 male reference</dd>
+        <dt>Plain speech</dt><dd>B 88.9 · naturalness 4.51 · slower than real time</dd>
+      </dl>
+      <p class="verdict">For voice cloning, only after the user confirms consent.</p>
+    </article>
+    <article class="card">
+      <h3>XTTS-v2 · speech + cloning <span class="grade gA">A 92.9</span> / <span class="grade gB">B 77.0</span></h3>
+      <dl>
+        <dt>Licence</dt><dd><b>Coqui Public Model Licence: non-commercial</b></dd>
+        <dt>Parameters</dt><dd>466,900,598</dd>
+        <dt>Speech</dt><dd>naturalness 4.29 · 0.74× real time</dd>
+        <dt>Cloning</dt><dd>similarity 0.92 / 0.91 · B 77.0 / C 64.3</dd>
+      </dl>
+      <p class="verdict">Not allowed for commercial ads; weaker cloning than Chatterbox.</p>
+    </article>
+    <article class="card">
+      <h3>eSpeak NG · speech <span class="grade gC">C 67.3</span></h3>
+      <dl>
+        <dt>Licence</dt><dd>GPL-3.0</dd>
+        <dt>Type</dt><dd>rule-based, no neural weights</dd>
+        <dt>Naturalness</dt><dd>2.24 / 5 (robotic)</dd>
+        <dt>Speed</dt><dd>0.14 s per sentence</dd>
+      </dl>
+      <p class="verdict">Drafts and testing only.</p>
+    </article>
+    <article class="card rec">
+      <h3>SD-Turbo · images <span class="grade gB">B 89.5</span> <span class="pick">Drafts</span></h3>
+      <dl>
+        <dt>Licence</dt><dd>Stability AI Community Licence</dd>
+        <dt>Parameters</dt><dd>1,289,952,427 (UNet 865.9 M + text 340.4 M + VAE 83.7 M)</dd>
+        <dt>Setup</dt><dd>2 steps · 512 px</dd>
+        <dt>Prompt match</dt><dd>CLIP 33.2 · 6/6 completed</dd>
+        <dt>Speed</dt><dd>1.6 s per image</dd>
+      </dl>
+      <p class="verdict">Fast drafts and ideas.</p>
+    </article>
+    <article class="card rec">
+      <h3>SDXL-Turbo · images <span class="grade gB">B 89.0</span> <span class="pick">Finals</span></h3>
+      <dl>
+        <dt>Licence</dt><dd>Stability AI Community Licence</dd>
+        <dt>Parameters</dt><dd>3,468,837,867 (UNet 2.57 B + 2 text encoders 817.7 M + VAE 83.7 M)</dd>
+        <dt>Setup</dt><dd>4 steps · 1024 px · CPU offload</dd>
+        <dt>Prompt match</dt><dd>CLIP 33.6 · correct ad sizes 100%</dd>
+        <dt>Speed</dt><dd>11.4 s per image</dd>
+      </dl>
+      <p class="verdict">Final creatives. Sometimes doubles objects; check by eye.</p>
+    </article>
+    <article class="card rec">
+      <h3>TripoSR · image → 3D <span class="grade gA">A 94.2</span> <span class="pick">Recommended</span></h3>
+      <dl>
+        <dt>Licence</dt><dd>MIT</dd>
+        <dt>Parameters</dt><dd>419,275,628 + BiRefNet-lite 44,362,703 (background removal)</dd>
+        <dt>Shape match</dt><dd>silhouette IoU 0.78 over 6 views</dd>
+        <dt>Mesh</dt><dd>one solid valid mesh · ~87k triangles</dd>
+        <dt>Speed</dt><dd>5.7 s per model</dd>
+      </dl>
+      <p class="verdict">Real 3D from one photo. Background removal raised accuracy from 0.70 to 0.91 on the same image.</p>
+    </article>
+    <article class="card">
+      <h3>Built-in relief · image → 2.5D <span class="grade gD">D 57.0</span></h3>
+      <dl>
+        <dt>Licence</dt><dd>part of Omni Agent</dd>
+        <dt>Type</dt><dd>brightness-to-height algorithm, no download</dd>
+        <dt>Shape match</dt><dd>IoU 0.39 · watertight mesh</dd>
+        <dt>Speed</dt><dd>0.3 s</dd>
+      </dl>
+      <p class="verdict">Logos and embossed signs only; not real 3D.</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">07</span> Recommended local setup</h2>
+  <div class="tw"><table>
+    <tr><th>Task</th><th>Use</th><th>Grade</th><th>Notes</th></tr>
+    <tr><td>Agent (all modes)</td><td>qwen3.5:4b via Ollama, 16k context</td><td><span class="grade gB">B 89.5</span></td><td>3.65 GB GPU memory</td></tr>
+    <tr><td>Speech</td><td>Kokoro-82M</td><td><span class="grade gA">A 95.3</span></td><td>Apache-2.0</td></tr>
+    <tr><td>Voice cloning</td><td>Chatterbox</td><td><span class="grade gA">A 93.7</span></td><td>MIT; consent required</td></tr>
+    <tr><td>Images</td><td>SD-Turbo / SDXL-Turbo</td><td><span class="grade gB">B 89.5 / 89.0</span></td><td>Community licence</td></tr>
+    <tr><td>Image → 3D</td><td>TripoSR + BiRefNet-lite</td><td><span class="grade gA">A 94.2</span></td><td>MIT</td></tr>
+  </table></div>
+  <p class="note">On an 8 GB GPU the chat model and the media engines cannot all be loaded at once. The extension calls each engine separately, so start an engine when it's needed.</p>
+</section>
+
+<section>
+  <h2><span class="n">08</span> Limitations and next steps</h2>
+  <div class="panel">
+    <ul>
+      <li>Small local models are weak at reshaping data (qwen3.5:4b: 30 on that task) and vary between runs; that is why each task ran 3 times.</li>
+      <li>Larger local models (more than 8 GB GPU memory) and API models were not tested. The same scorecard can measure them in VS Code with one command.</li>
+      <li>The image scorer (CLIP) does not catch counting mistakes, such as two cups instead of one.</li>
+      <li>Next steps:
+        <ul>
+          <li>publish the code to the GitHub repository</li>
+          <li>publish the extension to the VS Code Marketplace (publisher account needed)</li>
+          <li>optionally score bigger models on stronger hardware</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Source data in the repository:
+  <ul>
+    <li><span class="mono">reports/MODEL_CARDS.md</span></li>
+    <li><span class="mono">reports/RECOMMENDATIONS.md</span></li>
+    <li><span class="mono">reports/model-scorecard.json</span></li>
+    <li><span class="mono">reports/engine-scorecard.json</span></li>
+  </ul>
+  To reproduce in VS Code, run "Omni Agent: Run Model Scorecard" and "Omni Agent: Run Engine Scorecard".
+</footer>
+</main>
+</body></html>

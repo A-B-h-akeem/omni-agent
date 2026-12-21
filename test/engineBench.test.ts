@@ -92,3 +92,12 @@ test('splitWav holds out the end of a recording as a separate valid WAV', async 
   assert.equal(analyzeAudio(b).durationSec, 2.5);
   assert.throws(() => splitWav(Buffer.from('ID3 not a wav'), 0.5), /must be a WAV/);
 });
+
+test('engine report rounds float noise', async () => {
+  const { fmtMetric } = await import('../src/core/eval/engineBench.js');
+  assert.equal(fmtMetric(0.7759999999999999), '0.776');
+  assert.equal(fmtMetric(1.5719999999999998), '1.572');
+  assert.equal(fmtMetric(5682), '5682');
+  assert.equal(fmtMetric('6/6'), '6/6');
+  assert.equal(fmtMetric(undefined), '–');
+});
